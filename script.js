@@ -297,14 +297,14 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         video: 'assets/project-cocowhite.mp4?v=2',
         img: 'assets/project-cocowhite.jpg'
       },
-      soundscape: {
-        title: 'Commercial Soundscape — AI Foley & Score',
-        badge: 'AI AUDIO PRODUCTION • 30S COMMERCIAL MASTER',
-        desc: 'Custom 30-second commercial soundtrack and multi-layered AI foley design engineered for brand storytelling. Blends playful pizzicato strings, upbeat orchestral swells, natural human breathing, and crisp tactile sound effects synchronized to every visual cut.',
-        prompt: '/audio-prompt: 30s playful commercial orchestral score with rhythmic pizzicato strings transitioning into a warm uplifting cinematic swell, layered with crisp synchronized foley (soft paper rustle, tactile tissue pulls, subtle workout breath, gentle joyful laugh), broadcast master -14 LUFS --duration 30s',
-        engine: 'ElevenLabs SFX + Suno AI + Premiere Pro',
-        ar: 'Stereo 48kHz / 30s Master',
-        audio: 'assets/project-cocowhite-audio.mp3',
+      cocowhiteFilm: {
+        title: 'CoCoWhite — Brand Film & Everyday Essentials',
+        badge: 'AI COMMERCIAL REEL • 9:16 VERTICAL',
+        desc: '30-second vertical commercial narrative crafted for CoCoWhite tissues. Captures authentic daily touchpoints across art play, fine dining, office spills, gym recovery, and gentle family care.',
+        prompt: '/imagine prompt: Vertical lifestyle brand commercial for CoCoWhite premium tissues, rich purple-to-cyan gradient packaging, warm editorial cinematography across everyday scenes: child finger-painting, fine dining hospitality, office coffee cleanup, post-workout gym wipe, kitchen prep, and gentle baby care, concluding with misty studio packshot, shot on ARRI Alexa Mini, 8k --ar 9:16 --v 6.0',
+        engine: 'Kling AI + Minimax Hailuo AI',
+        ar: '9:16 Vertical Reel (4K)',
+        video: 'assets/project-cocowhite-brand.mp4',
         img: 'assets/project-cocowhite.jpg'
       },
       cyberpunk: {
@@ -367,8 +367,6 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
     const modalCloseBtn = document.getElementById('modalCloseBtn');
     const modalImg = document.getElementById('modalProjectImg');
     const modalVideo = document.getElementById('modalProjectVideo');
-    const modalAudioStage = document.getElementById('modalAudioStage');
-    const modalAudio = document.getElementById('modalProjectAudio');
     const modalBadge = document.getElementById('modalProjectBadge');
     const modalTitle = document.getElementById('modalProjectTitle');
     const modalDesc = document.getElementById('modalProjectDesc');
@@ -377,96 +375,21 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
     const modalAR = document.getElementById('modalProjectAR');
     const copyPromptBtn = document.getElementById('copyPromptBtn');
 
-    // Inline Card Audio Controls
-    const cardAudioPlayer = document.getElementById('cardAudioPlayer');
-    const cardAudioStage = document.getElementById('cardAudioStage');
-    const cardAudioToggleBtn = document.getElementById('cardAudioToggleBtn');
-    const cardAudioProgressFill = document.getElementById('cardAudioProgressFill');
-    const cardAudioTime = document.getElementById('cardAudioTime');
-
-    function formatTime(sec) {
-      if (!isFinite(sec)) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
-    }
-
-    function pauseCardAudio() {
-      if (!cardAudioPlayer) return;
-      cardAudioPlayer.pause();
-      if (cardAudioStage) cardAudioStage.classList.remove('is-playing');
-      if (cardAudioToggleBtn) {
-        const playIcon = cardAudioToggleBtn.querySelector('.icon-play');
-        const pauseIcon = cardAudioToggleBtn.querySelector('.icon-pause');
-        if (playIcon) playIcon.style.display = 'block';
-        if (pauseIcon) pauseIcon.style.display = 'none';
-      }
-    }
-
-    if (cardAudioToggleBtn && cardAudioPlayer) {
-      cardAudioToggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (cardAudioPlayer.paused) {
-          cardAudioPlayer.play().catch(() => {});
-          if (cardAudioStage) cardAudioStage.classList.add('is-playing');
-          cardAudioToggleBtn.querySelector('.icon-play').style.display = 'none';
-          cardAudioToggleBtn.querySelector('.icon-pause').style.display = 'block';
-        } else {
-          pauseCardAudio();
-        }
-      });
-
-      cardAudioPlayer.addEventListener('timeupdate', () => {
-        const cur = cardAudioPlayer.currentTime || 0;
-        const dur = cardAudioPlayer.duration || 30;
-        if (cardAudioProgressFill) {
-          cardAudioProgressFill.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
-        }
-        if (cardAudioTime) {
-          cardAudioTime.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
-        }
-      });
-
-      cardAudioPlayer.addEventListener('ended', () => {
-        pauseCardAudio();
-        if (cardAudioProgressFill) cardAudioProgressFill.style.width = '0%';
-        if (cardAudioTime) cardAudioTime.textContent = `0:00 / ${formatTime(cardAudioPlayer.duration || 30)}`;
-      });
-    }
-
     function openProjectModal(projectId) {
       const data = projectData[projectId];
       if (!data) return;
-
-      pauseCardAudio();
 
       if (data.video && modalVideo) {
         modalVideo.src = data.video;
         modalVideo.style.display = 'block';
         modalImg.style.display = 'none';
-        if (modalAudioStage) modalAudioStage.style.display = 'none';
-        if (modalAudio) { modalAudio.pause(); modalAudio.currentTime = 0; }
         modalVideo.play().catch(() => {});
-      } else if (data.audio && modalAudio) {
-        if (modalVideo) {
-          modalVideo.pause();
-          modalVideo.style.display = 'none';
-        }
-        modalImg.style.display = 'block';
-        modalImg.src = data.img;
-        modalImg.style.maxHeight = '280px';
-        if (modalAudioStage) modalAudioStage.style.display = 'flex';
-        modalAudio.src = data.audio;
-        modalAudio.play().catch(() => {});
       } else {
         if (modalVideo) {
           modalVideo.pause();
           modalVideo.style.display = 'none';
         }
-        if (modalAudioStage) modalAudioStage.style.display = 'none';
-        if (modalAudio) { modalAudio.pause(); modalAudio.currentTime = 0; }
         modalImg.style.display = 'block';
-        modalImg.style.maxHeight = '';
         modalImg.src = data.img;
       }
 
@@ -492,10 +415,6 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
       if (modalVideo) {
         modalVideo.pause();
         modalVideo.currentTime = 0;
-      }
-      if (modalAudio) {
-        modalAudio.pause();
-        modalAudio.currentTime = 0;
       }
       playClickSound(450, 'sine', 0.04);
     }
