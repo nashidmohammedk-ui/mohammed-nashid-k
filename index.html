@@ -553,7 +553,7 @@
   </section>
 
   <!-- ========================================================================
-       SECTION 05 — FEATURED PROJECTS
+       SECTION 05 — FEATURED PROJECTS (ALTERNATING SPIDER-WEB CHAIN)
        ======================================================================== -->
   <section class="projects-section" id="projects">
     <div class="projects-container">
@@ -567,7 +567,7 @@
           <div>
             <span class="section-micro-tag">SECTION 05 — SHOWCASE</span>
             <h2 class="section-title-large">Featured Projects</h2>
-            <div class="section-subtitle-text">Curated AI commercials, visual world-building, and prompt architecture.</div>
+            <div class="section-subtitle-text">Curated AI commercials woven into an alternating web chain — scroll down to follow each campaign.</div>
           </div>
         </div>
 
@@ -578,100 +578,167 @@
         </div>
       </div>
 
-      <div class="projects-cards-grid" id="projectsGrid">
-        
-        <!-- Project 1: Porsche 911 / Cinematic AI Commercial (1st Video) -->
-        <div class="themed-project-card project-card-video" data-category="video" data-id="porsche">
-          <div class="project-thumbnail-wrapper">
-            <video class="project-thumbnail-video" src="assets/project-porsche.mp4" autoplay muted loop playsinline preload="metadata"></video>
-            <span class="project-card-badge">AI Video • 4K</span>
-          </div>
-          <div class="project-card-details">
-            <div class="project-meta-line">
-              <span>Cinematic AI Commercial</span>
-              <span class="project-meta-tool-tag">Kling AI + Midjourney</span>
-            </div>
-            <h3 class="project-heading-title"><span class="badge-blue-block">Porsche 911</span> <span class="badge-blue-block">Cinematic Commercial</span></h3>
-            <p class="project-body-summary">
-              High-octane luxury automotive commercial engineered for fluid camera sweeps, photorealistic paint reflections, and dynamic cinematic lighting.
-            </p>
-            <div class="project-card-footer">
-              <button class="btn-open-prompt-modal" data-project="porsche">
-                <span>View Video &amp; Concept</span> ↗
-              </button>
-            </div>
-          </div>
+      <!-- Vertical Alternating Spider-Web & Blue Spider-Man Chain Showcase -->
+      <div class="projects-chain-wrapper" id="projectsChainWrapper">
+        <!-- Dynamic SVG Spider-Web Chain & Radial Cobwebs -->
+        <svg class="projects-web-svg" id="projectsWebSvg" aria-hidden="true"></svg>
+
+        <!-- Small Electric-Blue Spider-Man Descending Along Central Web -->
+        <div class="chain-spiderman-runner" id="chainSpidermanRunner" aria-hidden="true">
+          <img src="assets/spiderman-blue.png" alt="" class="chain-spiderman-img">
         </div>
 
-        <!-- Project 2: M.K Art & Frames / Commercial Showcase (2nd Video) -->
-        <div class="themed-project-card project-card-video" data-category="video" data-id="mkframes">
-          <div class="project-thumbnail-wrapper">
-            <video class="project-thumbnail-video" src="assets/project-mk-frames.mp4" autoplay muted loop playsinline preload="metadata"></video>
-            <span class="project-card-badge">Commercial • 4K Reel</span>
-          </div>
-          <div class="project-card-details">
-            <div class="project-meta-line">
-              <span>Architectural Brand Visual</span>
-              <span class="project-meta-tool-tag">AI Video + 3D Visual</span>
-            </div>
-            <h3 class="project-heading-title"><span class="badge-blue-block">M.K Art &amp; Frames</span> <span class="badge-blue-block">Commercial Showcase</span></h3>
-            <p class="project-body-summary">
-              Commercial architectural visualization and dynamic brand showcase crafted for M.K Art &amp; Frames, highlighting bespoke frame galleries and premium showroom design.
-            </p>
-            <div class="project-card-footer">
-              <button class="btn-open-prompt-modal" data-project="mkframes">
-                <span>View Video &amp; Concept</span> ↗
-              </button>
-            </div>
-          </div>
-        </div>
+        <div class="projects-chain-list" id="projectsGrid">
 
-        <!-- Project 3: CoCoWhite / Commercial Brand Reel (3rd Video) -->
-        <div class="themed-project-card project-card-video" data-category="video" data-id="cocowhite">
-          <div class="project-thumbnail-wrapper">
-            <video class="project-thumbnail-video" src="assets/project-cocowhite.mp4?v=2" autoplay muted loop playsinline preload="metadata"></video>
-            <span class="project-card-badge">Commercial • 9:16 4K Reel</span>
-          </div>
-          <div class="project-card-details">
-            <div class="project-meta-line">
-              <span>Lifestyle Brand Commercial</span>
-              <span class="project-meta-tool-tag">Hailuo + Kling AI</span>
+          <!-- Project 1 (RIGHT): Porsche 911 / Cinematic AI Commercial -->
+          <div class="project-chain-row chain-right" data-side="right" data-category="video" data-id="porsche">
+            <div class="chain-opposite-col" aria-hidden="true">
+              <div class="chain-step-callout">
+                <span class="chain-step-num">01</span>
+                <span class="chain-step-caption">Luxury Motion • 4K</span>
+              </div>
             </div>
-            <h3 class="project-heading-title"><span class="badge-blue-block">CoCoWhite</span> <span class="badge-blue-block">Touch of Purity</span></h3>
-            <p class="project-body-summary">
-              Cinematic brand commercial for CoCoWhite premium tissues. Multi-scene lifestyle narrative showcasing everyday moments from baby care and culinary spills to fine dining and gym recovery.
-            </p>
-            <div class="project-card-footer">
-              <button class="btn-open-prompt-modal" data-project="cocowhite">
-                <span>View Video &amp; Concept</span> ↗
-              </button>
+            <div class="chain-spine-col" aria-hidden="true">
+              <span class="chain-web-node" data-node-index="0"></span>
+            </div>
+            <div class="chain-card-col">
+              <div class="themed-project-card chain-project-card project-card-video" data-category="video" data-id="porsche">
+                <div class="card-web-anchor card-web-anchor-left" aria-hidden="true"></div>
+                <div class="project-thumbnail-wrapper">
+                  <video class="project-thumbnail-video" src="assets/project-porsche.mp4" autoplay muted loop playsinline preload="metadata"></video>
+                  <span class="project-card-badge">AI Video • 4K</span>
+                </div>
+                <div class="project-card-details">
+                  <div class="project-meta-line">
+                    <span>Cinematic AI Commercial</span>
+                    <span class="project-meta-tool-tag">Kling AI + Midjourney</span>
+                  </div>
+                  <h3 class="project-heading-title"><span class="badge-blue-block">Porsche 911</span> <span class="badge-blue-block">Cinematic Commercial</span></h3>
+                  <p class="project-body-summary">
+                    High-octane luxury automotive commercial engineered for fluid camera sweeps, photorealistic paint reflections, and dynamic cinematic lighting.
+                  </p>
+                  <div class="project-card-footer">
+                    <button class="btn-open-prompt-modal" data-project="porsche">
+                      <span>View Video &amp; Concept</span> ↗
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Project 4: My Juice Cocktail / Seedance AI Commercial (4th Video) -->
-        <div class="themed-project-card project-card-video" data-category="video" data-id="myjuice">
-          <div class="project-thumbnail-wrapper">
-            <video class="project-thumbnail-video" src="assets/project-my-juice-cocktail.mp4" autoplay muted loop playsinline preload="metadata"></video>
-            <span class="project-card-badge">Seedance AI • 16:9 HD</span>
-          </div>
-          <div class="project-card-details">
-            <div class="project-meta-line">
-              <span>Beverage Brand Commercial</span>
-              <span class="project-meta-tool-tag">Seedance AI</span>
+          <!-- Project 2 (LEFT): M.K Art & Frames / Commercial Showcase -->
+          <div class="project-chain-row chain-left" data-side="left" data-category="video" data-id="mkframes">
+            <div class="chain-card-col">
+              <div class="themed-project-card chain-project-card project-card-video" data-category="video" data-id="mkframes">
+                <div class="card-web-anchor card-web-anchor-right" aria-hidden="true"></div>
+                <div class="project-thumbnail-wrapper">
+                  <video class="project-thumbnail-video" src="assets/project-mk-frames.mp4" autoplay muted loop playsinline preload="metadata"></video>
+                  <span class="project-card-badge">Commercial • 4K Reel</span>
+                </div>
+                <div class="project-card-details">
+                  <div class="project-meta-line">
+                    <span>Architectural Brand Visual</span>
+                    <span class="project-meta-tool-tag">AI Video + 3D Visual</span>
+                  </div>
+                  <h3 class="project-heading-title"><span class="badge-blue-block">M.K Art &amp; Frames</span> <span class="badge-blue-block">Commercial Showcase</span></h3>
+                  <p class="project-body-summary">
+                    Commercial architectural visualization and dynamic brand showcase crafted for M.K Art &amp; Frames, highlighting bespoke frame galleries and premium showroom design.
+                  </p>
+                  <div class="project-card-footer">
+                    <button class="btn-open-prompt-modal" data-project="mkframes">
+                      <span>View Video &amp; Concept</span> ↗
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <h3 class="project-heading-title"><span class="badge-blue-block">My Juice Cocktail</span> <span class="badge-blue-block">Seedance AI Ad</span></h3>
-            <p class="project-body-summary">
-              High-speed AI beverage commercial generated with Seedance for My Juice Cocktail. Showcases four signature blends—fresh fruit medley, almond-cashew, rich pistachio, and saffron-cashew—with hyper-real liquid pours, dynamic splashes, and warm studio bokeh.
-            </p>
-            <div class="project-card-footer">
-              <button class="btn-open-prompt-modal" data-project="myjuice">
-                <span>View Video &amp; Concept</span> ↗
-              </button>
+            <div class="chain-spine-col" aria-hidden="true">
+              <span class="chain-web-node" data-node-index="1"></span>
+            </div>
+            <div class="chain-opposite-col" aria-hidden="true">
+              <div class="chain-step-callout">
+                <span class="chain-step-num">02</span>
+                <span class="chain-step-caption">Showroom Reel • 4K</span>
+              </div>
             </div>
           </div>
-        </div>
 
+          <!-- Project 3 (RIGHT): CoCoWhite / Touch of Purity -->
+          <div class="project-chain-row chain-right" data-side="right" data-category="video" data-id="cocowhite">
+            <div class="chain-opposite-col" aria-hidden="true">
+              <div class="chain-step-callout">
+                <span class="chain-step-num">03</span>
+                <span class="chain-step-caption">Brand Campaign • 9:16</span>
+              </div>
+            </div>
+            <div class="chain-spine-col" aria-hidden="true">
+              <span class="chain-web-node" data-node-index="2"></span>
+            </div>
+            <div class="chain-card-col">
+              <div class="themed-project-card chain-project-card project-card-video" data-category="video" data-id="cocowhite">
+                <div class="card-web-anchor card-web-anchor-left" aria-hidden="true"></div>
+                <div class="project-thumbnail-wrapper">
+                  <video class="project-thumbnail-video" src="assets/project-cocowhite.mp4?v=2" autoplay muted loop playsinline preload="metadata"></video>
+                  <span class="project-card-badge">Commercial • 9:16 4K Reel</span>
+                </div>
+                <div class="project-card-details">
+                  <div class="project-meta-line">
+                    <span>Lifestyle Brand Commercial</span>
+                    <span class="project-meta-tool-tag">Hailuo + Kling AI</span>
+                  </div>
+                  <h3 class="project-heading-title"><span class="badge-blue-block">CoCoWhite</span> <span class="badge-blue-block">Touch of Purity</span></h3>
+                  <p class="project-body-summary">
+                    Cinematic brand commercial for CoCoWhite premium tissues. Multi-scene lifestyle narrative showcasing everyday moments from baby care and culinary spills to fine dining and gym recovery.
+                  </p>
+                  <div class="project-card-footer">
+                    <button class="btn-open-prompt-modal" data-project="cocowhite">
+                      <span>View Video &amp; Concept</span> ↗
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 4 (LEFT): My Juice Cocktail / Seedance AI Ad -->
+          <div class="project-chain-row chain-left" data-side="left" data-category="video" data-id="myjuice">
+            <div class="chain-card-col">
+              <div class="themed-project-card chain-project-card project-card-video" data-category="video" data-id="myjuice">
+                <div class="card-web-anchor card-web-anchor-right" aria-hidden="true"></div>
+                <div class="project-thumbnail-wrapper">
+                  <video class="project-thumbnail-video" src="assets/project-my-juice-cocktail.mp4" autoplay muted loop playsinline preload="metadata"></video>
+                  <span class="project-card-badge">Seedance AI • 16:9 HD</span>
+                </div>
+                <div class="project-card-details">
+                  <div class="project-meta-line">
+                    <span>Beverage Brand Commercial</span>
+                    <span class="project-meta-tool-tag">Seedance AI</span>
+                  </div>
+                  <h3 class="project-heading-title"><span class="badge-blue-block">My Juice Cocktail</span> <span class="badge-blue-block">Seedance AI Ad</span></h3>
+                  <p class="project-body-summary">
+                    High-speed AI beverage commercial generated with Seedance for My Juice Cocktail. Showcases four signature blends—fresh fruit medley, almond-cashew, rich pistachio, and saffron-cashew—with hyper-real liquid pours, dynamic splashes, and warm studio bokeh.
+                  </p>
+                  <div class="project-card-footer">
+                    <button class="btn-open-prompt-modal" data-project="myjuice">
+                      <span>View Video &amp; Concept</span> ↗
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="chain-spine-col" aria-hidden="true">
+              <span class="chain-web-node" data-node-index="3"></span>
+            </div>
+            <div class="chain-opposite-col" aria-hidden="true">
+              <div class="chain-step-callout">
+                <span class="chain-step-num">04</span>
+                <span class="chain-step-caption">Seedance AI • Beverage Ad</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
 
     </div>

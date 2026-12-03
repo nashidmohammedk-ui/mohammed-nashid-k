@@ -156,8 +156,11 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
     function updateActiveNavLink() {
       const scrollPos = window.scrollY + 140;
       pageSections.forEach(section => {
-        const top = section.offsetTop;
-        const height = section.offsetHeight;
+        const wrapper = (section.parentElement && section.parentElement.classList.contains('pin-spacer'))
+          ? section.parentElement
+          : section;
+        const top = wrapper.offsetTop;
+        const height = wrapper.offsetHeight;
         const id = section.getAttribute('id');
         if (scrollPos >= top && scrollPos < top + height) {
           navPillLinks.forEach(link => {
@@ -182,14 +185,18 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         const targetEl = document.querySelector(targetId);
         if (targetEl) {
           e.preventDefault();
+          const pinWrapper = (targetEl.parentElement && targetEl.parentElement.classList.contains('pin-spacer'))
+            ? targetEl.parentElement
+            : targetEl;
+          const targetY = Math.max(0, pinWrapper.getBoundingClientRect().top + window.scrollY - 72);
           if (hasGSAP && typeof ScrollToPlugin !== 'undefined') {
             gsap.to(window, {
               duration: 1,
-              scrollTo: { y: targetEl, offsetY: 70 },
+              scrollTo: { y: targetY, autoKill: false },
               ease: 'power3.inOut'
             });
           } else {
-            targetEl.scrollIntoView({ behavior: 'smooth' });
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
           }
         }
       });
@@ -224,10 +231,10 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
     });
 
     // =========================================================================
-    // 4. FEATURED PROJECTS FILTERING
+    // 4. FEATURED PROJECTS FILTERING (ALTERNATING CHAIN ROWS)
     // =========================================================================
     const filterBtns = document.querySelectorAll('.filter-pill-btn');
-    const projectCards = document.querySelectorAll('.themed-project-card');
+    const projectRows = document.querySelectorAll('.project-chain-row');
 
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -236,30 +243,32 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
 
         const filterValue = btn.getAttribute('data-filter');
 
-        projectCards.forEach(card => {
-          const category = card.getAttribute('data-category');
+        projectRows.forEach(row => {
+          const category = row.getAttribute('data-category');
           if (filterValue === 'all' || category === filterValue) {
-            card.style.display = 'flex';
+            row.style.display = '';
             if (hasGSAP) {
-              gsap.fromTo(card, { opacity: 0, y: 25, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'power3.out' });
+              gsap.fromTo(row, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' });
             } else {
-              setTimeout(() => {
-                card.style.opacity = '1';
-                card.style.transform = 'translateY(0)';
-              }, 20);
+              row.style.opacity = '1';
             }
           } else {
             if (hasGSAP) {
-              gsap.to(card, { opacity: 0, y: 15, duration: 0.25, onComplete: () => { card.style.display = 'none'; } });
+              gsap.to(row, { opacity: 0, y: 12, duration: 0.25, onComplete: () => { row.style.display = 'none'; } });
             } else {
-              card.style.opacity = '0';
-              card.style.transform = 'translateY(15px)';
-              setTimeout(() => {
-                card.style.display = 'none';
-              }, 250);
+              row.style.display = 'none';
             }
           }
         });
+
+        setTimeout(() => {
+          if (typeof window.drawProjectsSpiderWeb === 'function') {
+            window.drawProjectsSpiderWeb();
+          }
+          if (hasScrollTrigger) {
+            ScrollTrigger.refresh();
+          }
+        }, 280);
       });
     });
 
@@ -724,7 +733,7 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         mouseY = -1000;
       });
 
-      const particleCount = window.innerWidth < 768 ? 22 : 48;
+      const particleCount = window.innerWidth < 768 ? 10 : 20;
       const bluePalette = [
         '2, 132, 199',   // Crisp cobalt sky blue (#0284C7)
         '14, 165, 233',  // Vibrant electric sky blue (#0EA5E9)
@@ -732,31 +741,24 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
       ];
 
       for (let i = 0; i < particleCount; i++) {
-        const tier = Math.random();
-        const isForeground = tier > 0.68;
-        const isMid = tier > 0.28 && tier <= 0.68;
+        const isForeground = i % 3 === 0;
 
         const radius = isForeground
-          ? Math.random() * 1.8 + 3.2   // 3.2px - 5.0px crisp orbs
-          : isMid
-          ? Math.random() * 1.2 + 2.2   // 2.2px - 3.4px mid dots
-          : Math.random() * 0.9 + 1.4;  // 1.4px - 2.3px fine ambient dots
+          ? Math.random() * 0.8 + 1.9   // 1.9px - 2.7px refined accent dots
+          : Math.random() * 0.6 + 1.1;  // 1.1px - 1.7px delicate micro dots
 
         const baseAlpha = isForeground
-          ? Math.random() * 0.22 + 0.58 // 0.58 - 0.80
-          : isMid
-          ? Math.random() * 0.20 + 0.44 // 0.44 - 0.64
-          : Math.random() * 0.16 + 0.30; // 0.30 - 0.46
+          ? Math.random() * 0.18 + 0.52 // 0.52 - 0.70
+          : Math.random() * 0.16 + 0.34; // 0.34 - 0.50
 
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
           radius,
           baseAlpha,
-          hasRing: isForeground,
-          speedY: Math.random() * 0.48 + 0.24,
-          swayAmp: Math.random() * 0.45 + 0.2,
-          driftSpeed: Math.random() * 0.018 + 0.008,
+          speedY: Math.random() * 0.42 + 0.2,
+          swayAmp: Math.random() * 0.38 + 0.16,
+          driftSpeed: Math.random() * 0.016 + 0.008,
           phase: Math.random() * Math.PI * 2,
           color: bluePalette[i % bluePalette.length]
         });
@@ -774,59 +776,45 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
           let boostAlpha = 0;
           let scaleBoost = 1;
 
-          // Mouse proximity gleam & gentle deflection
+          // Mouse proximity subtle gleam & gentle deflection
           const dx = p.x - mouseX;
           const dy = p.y - mouseY;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 140 && dist > 0) {
-            const force = (140 - dist) / 140;
-            p.x += (dx / dist) * force * 1.4;
-            p.y += (dy / dist) * force * 1.4;
-            boostAlpha = force * 0.22;
-            scaleBoost = 1 + force * 0.25;
+          if (dist < 120 && dist > 0) {
+            const force = (120 - dist) / 120;
+            p.x += (dx / dist) * force * 1.2;
+            p.y += (dy / dist) * force * 1.2;
+            boostAlpha = force * 0.2;
+            scaleBoost = 1 + force * 0.18;
           }
 
-          if (p.y < -20) {
-            p.y = height + 20;
+          if (p.y < -15) {
+            p.y = height + 15;
             p.x = Math.random() * width;
           }
-          if (p.x < -20) p.x = width + 20;
-          if (p.x > width + 20) p.x = -20;
+          if (p.x < -15) p.x = width + 15;
+          if (p.x > width + 15) p.x = -15;
 
-          const alphaPulse = p.baseAlpha + Math.sin(p.phase * 1.6) * 0.14 + boostAlpha;
-          const alpha = Math.max(0.22, Math.min(0.95, alphaPulse));
+          const alphaPulse = p.baseAlpha + Math.sin(p.phase * 1.5) * 0.12 + boostAlpha;
+          const alpha = Math.max(0.22, Math.min(0.86, alphaPulse));
           const r = p.radius * scaleBoost;
-          const auraRadius = r * 3.6;
+          const auraRadius = r * 2.5;
 
-          // 1. Soft Luminous Radial Glow Halo
-          const halo = ctx.createRadialGradient(p.x, p.y, r * 0.2, p.x, p.y, auraRadius);
-          halo.addColorStop(0, `rgba(${p.color}, ${Math.min(0.55, alpha * 0.65)})`);
-          halo.addColorStop(0.5, `rgba(${p.color}, ${alpha * 0.22})`);
+          // Soft compact sky-blue aura
+          const halo = ctx.createRadialGradient(p.x, p.y, r * 0.15, p.x, p.y, auraRadius);
+          halo.addColorStop(0, `rgba(${p.color}, ${alpha * 0.55})`);
+          halo.addColorStop(0.55, `rgba(${p.color}, ${alpha * 0.18})`);
           halo.addColorStop(1, `rgba(${p.color}, 0)`);
           ctx.beginPath();
           ctx.arc(p.x, p.y, auraRadius, 0, Math.PI * 2);
           ctx.fillStyle = halo;
           ctx.fill();
 
-          // 2. Crisp Luminous Blue Dot Core
+          // Crisp small blue dot
           ctx.beginPath();
           ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(${p.color}, ${alpha})`;
           ctx.fill();
-
-          // 3. Subtle Delicate Outer Ring + Specular Center on Foreground Orbs
-          if (p.hasRing) {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, r * 1.75, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(${p.color}, ${alpha * 0.32})`;
-            ctx.lineWidth = 0.9;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(p.x - r * 0.25, p.y - r * 0.25, r * 0.35, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.65})`;
-            ctx.fill();
-          }
         }
 
         if (!document.hidden) {
@@ -1063,17 +1051,316 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
       }
 
       // =========================================================================
-      // E. SECTION 05 FEATURED PROJECTS GALLERY (BI-DIRECTIONAL)
+      // E. SECTION 05 FEATURED PROJECTS — VERTICAL ALTERNATING SPIDER-WEB CHAIN
+      // Project 1 Right -> Project 2 Left -> Project 3 Right -> Project 4 Left
+      // Dynamic SVG spider-webs + gliding electric-blue Spider-Man + bi-directional reveal
       // =========================================================================
-      const projectsGridEl = document.getElementById('projectsGrid');
-      const projectCardsEl = document.querySelectorAll('.themed-project-card');
-      if (projectsGridEl && projectCardsEl.length > 0) {
-        const projectsTL = createBidirectionalTimeline(projectsGridEl, { start: 'top 84%', end: 'bottom 16%' });
-        projectsTL.fromTo(projectCardsEl,
-          { y: 60, opacity: 0, scale: 0.94 },
-          { y: 0, opacity: 1, scale: 1, stagger: 0.14, duration: 0.9 },
-          0
-        );
+      const projectsChainWrapper = document.getElementById('projectsChainWrapper');
+      const projectsWebSvg = document.getElementById('projectsWebSvg');
+      const chainSpidermanRunner = document.getElementById('chainSpidermanRunner');
+      const chainRows = document.querySelectorAll('.project-chain-row');
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      }
+
+      function addRadialCobweb(parent, cx, cy, maxR, spokes, rings, baseAlpha = 0.55) {
+        const g = svgEl('g', { opacity: baseAlpha });
+        const step = (Math.PI * 2) / spokes;
+        const ptsByRing = Array.from({ length: rings }, () => []);
+
+        for (let s = 0; s < spokes; s++) {
+          const angle = s * step - Math.PI / 2;
+          const x2 = cx + Math.cos(angle) * maxR;
+          const y2 = cy + Math.sin(angle) * maxR;
+          g.appendChild(svgEl('line', {
+            x1: cx.toFixed(1), y1: cy.toFixed(1),
+            x2: x2.toFixed(1), y2: y2.toFixed(1),
+            stroke: '#0284C7',
+            'stroke-width': '1.05',
+            'stroke-linecap': 'round'
+          }));
+
+          for (let rIdx = 0; rIdx < rings; rIdx++) {
+            const rr = maxR * ((rIdx + 1) / (rings + 0.35));
+            ptsByRing[rIdx].push({
+              x: cx + Math.cos(angle) * rr,
+              y: cy + Math.sin(angle) * rr
+            });
+          }
+        }
+
+        for (let rIdx = 0; rIdx < rings; rIdx++) {
+          const ringPts = ptsByRing[rIdx];
+          for (let s = 0; s < spokes; s++) {
+            const p1 = ringPts[s];
+            const p2 = ringPts[(s + 1) % spokes];
+            const mx = (p1.x + p2.x) / 2;
+            const my = (p1.y + p2.y) / 2;
+            // Pull control point slightly toward center for authentic sagging web arc
+            const ctrlX = mx + (cx - mx) * 0.24;
+            const ctrlY = my + (cy - my) * 0.24;
+            g.appendChild(svgEl('path', {
+              d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
+              fill: 'none',
+              stroke: rIdx === rings - 1 ? '#0EA5E9' : '#38BDF8',
+              'stroke-width': '0.95'
+            }));
+          }
+        }
+        parent.appendChild(g);
+      }
+
+      function addCardFanCobweb(parent, ax, ay, towardsNx, towardsNy, radius) {
+        const g = svgEl('g', { opacity: '0.52' });
+        const baseAngle = Math.atan2(towardsNy - ay, towardsNx - ax);
+        const spread = 0.72; // ~82 deg fan opening toward spine
+        const spokeCount = 5;
+        const ringFracs = [0.42, 0.72, 0.96];
+        const ringPoints = ringFracs.map(() => []);
+
+        for (let i = 0; i < spokeCount; i++) {
+          const t = spokeCount === 1 ? 0 : (i / (spokeCount - 1)) * 2 - 1;
+          const a = baseAngle + t * spread;
+          const sx = ax + Math.cos(a) * radius;
+          const sy = ay + Math.sin(a) * radius;
+          g.appendChild(svgEl('line', {
+            x1: ax.toFixed(1), y1: ay.toFixed(1),
+            x2: sx.toFixed(1), y2: sy.toFixed(1),
+            stroke: '#0284C7',
+            'stroke-width': '1'
+          }));
+          ringFracs.forEach((f, rIdx) => {
+            ringPoints[rIdx].push({
+              x: ax + Math.cos(a) * (radius * f),
+              y: ay + Math.sin(a) * (radius * f)
+            });
+          });
+        }
+
+        ringPoints.forEach((pts) => {
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p1 = pts[i];
+            const p2 = pts[i + 1];
+            const mx = (p1.x + p2.x) / 2;
+            const my = (p1.y + p2.y) / 2;
+            const cx = mx + (ax - mx) * 0.22;
+            const cy = my + (ay - my) * 0.22;
+            g.appendChild(svgEl('path', {
+              d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
+              fill: 'none',
+              stroke: '#38BDF8',
+              'stroke-width': '0.9'
+            }));
+          }
+        });
+        parent.appendChild(g);
+      }
+
+      function getLayoutCenter(el, root, hasCenterTranslateY = false) {
+        let x = el.offsetWidth / 2;
+        let y = hasCenterTranslateY ? 0 : el.offsetHeight / 2;
+        let cur = el;
+        while (cur && cur !== root) {
+          x += cur.offsetLeft;
+          y += cur.offsetTop;
+          cur = cur.offsetParent;
+        }
+        return { x, y };
+      }
+
+      function drawProjectsSpiderWeb() {
+        if (!projectsChainWrapper || !projectsWebSvg) return;
+        const w = projectsChainWrapper.offsetWidth;
+        const h = projectsChainWrapper.offsetHeight;
+        if (w <= 0 || h <= 0) return;
+
+        projectsWebSvg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+        projectsWebSvg.innerHTML = '';
+
+        const defs = svgEl('defs');
+        const glow = svgEl('filter', { id: 'webSilkGlow', x: '-20%', y: '-20%', width: '140%', height: '140%' });
+        glow.appendChild(svgEl('feDropShadow', {
+          dx: '0', dy: '2', stdDeviation: '2.5', 'flood-color': 'rgba(14, 165, 233, 0.28)'
+        }));
+        defs.appendChild(glow);
+        projectsWebSvg.appendChild(defs);
+
+        const visibleRows = Array.from(chainRows).filter(r => r.style.display !== 'none');
+        if (visibleRows.length === 0) return;
+
+        const isMobile = window.innerWidth <= 768;
+        const points = visibleRows.map(row => {
+          const node = row.querySelector('.chain-web-node');
+          const anchor = row.querySelector('.card-web-anchor');
+          const nPt = getLayoutCenter(node, projectsChainWrapper, false);
+          const aPt = getLayoutCenter(anchor, projectsChainWrapper, true);
+          return {
+            nx: nPt.x,
+            ny: nPt.y,
+            ax: aPt.x,
+            ay: aPt.y
+          };
+        });
+
+        const spineX = points[0].nx;
+        const topY = 4;
+        const bottomY = h - 6;
+
+        // 1. Top & Bottom Anchor Cobwebs + Vertical Central Silk Spine
+        addRadialCobweb(projectsWebSvg, spineX, topY + 10, isMobile ? 16 : 24, 7, 2, 0.45);
+        addRadialCobweb(projectsWebSvg, spineX, bottomY - 8, isMobile ? 16 : 24, 7, 2, 0.45);
+
+        // Primary Silk Line
+        projectsWebSvg.appendChild(svgEl('line', {
+          x1: spineX.toFixed(1), y1: topY.toFixed(1),
+          x2: spineX.toFixed(1), y2: bottomY.toFixed(1),
+          stroke: '#0284C7',
+          'stroke-width': '2',
+          opacity: '0.78',
+          filter: 'url(#webSilkGlow)'
+        }));
+
+        // Secondary delicate wavy silk strand around spine
+        let waveD = `M ${spineX.toFixed(1)} ${topY.toFixed(1)}`;
+        const segH = 42;
+        for (let y = topY + segH, idx = 0; y <= bottomY; y += segH, idx++) {
+          const sway = (idx % 2 === 0 ? 1 : -1) * (isMobile ? 4.5 : 7.5);
+          waveD += ` Q ${(spineX + sway).toFixed(1)} ${(y - segH / 2).toFixed(1)} ${spineX.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        projectsWebSvg.appendChild(svgEl('path', {
+          d: waveD,
+          fill: 'none',
+          stroke: '#38BDF8',
+          'stroke-width': '1',
+          opacity: '0.52'
+        }));
+
+        // 2. Per-Row Radial Web Hubs + Curved Silk Bridge + Fan Anchor Web + Chain Link Diagonal
+        points.forEach((p, idx) => {
+          addRadialCobweb(projectsWebSvg, p.nx, p.ny, isMobile ? 22 : 34, 8, 3, 0.62);
+
+          const midX = (p.nx + p.ax) / 2;
+          const midY = (p.ny + p.ay) / 2;
+
+          // Tight primary silk link
+          projectsWebSvg.appendChild(svgEl('path', {
+            d: `M ${p.nx.toFixed(1)} ${p.ny.toFixed(1)} Q ${midX.toFixed(1)} ${(midY - 5).toFixed(1)} ${p.ax.toFixed(1)} ${p.ay.toFixed(1)}`,
+            fill: 'none',
+            stroke: '#0284C7',
+            'stroke-width': '1.9',
+            opacity: '0.82',
+            filter: 'url(#webSilkGlow)'
+          }));
+
+          // Lower sagging silk filament
+          projectsWebSvg.appendChild(svgEl('path', {
+            d: `M ${p.nx.toFixed(1)} ${(p.ny + 3).toFixed(1)} Q ${midX.toFixed(1)} ${(midY + 13).toFixed(1)} ${p.ax.toFixed(1)} ${(p.ay + 4).toFixed(1)}`,
+            fill: 'none',
+            stroke: '#38BDF8',
+            'stroke-width': '1.1',
+            opacity: '0.68'
+          }));
+
+          // Vertical silk rungs between top & bottom tether strands
+          [0.32, 0.56, 0.78].forEach(t => {
+            const rx = p.nx + (p.ax - p.nx) * t;
+            const topYpt = p.ny + (p.ay - p.ny) * t - 2.5 * Math.sin(t * Math.PI);
+            const botYpt = p.ny + 3 + (p.ay - p.ny + 1) * t + 7 * Math.sin(t * Math.PI);
+            projectsWebSvg.appendChild(svgEl('line', {
+              x1: rx.toFixed(1), y1: topYpt.toFixed(1),
+              x2: rx.toFixed(1), y2: botYpt.toFixed(1),
+              stroke: '#38BDF8',
+              'stroke-width': '0.9',
+              opacity: '0.58'
+            }));
+          });
+
+          // Corner fan web gripping the project card
+          addCardFanCobweb(projectsWebSvg, p.ax, p.ay, p.nx, p.ny, isMobile ? 22 : 30);
+
+          // Subtle diagonal alternating chain filament to next node
+          if (idx < points.length - 1) {
+            const next = points[idx + 1];
+            const ctrlX = (p.ax + next.nx) / 2;
+            const ctrlY = (p.ay + next.ny) / 2 - 14;
+            projectsWebSvg.appendChild(svgEl('path', {
+              d: `M ${p.ax.toFixed(1)} ${p.ay.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${next.nx.toFixed(1)} ${next.ny.toFixed(1)}`,
+              fill: 'none',
+              stroke: '#0EA5E9',
+              'stroke-width': '1',
+              'stroke-dasharray': '4 4',
+              opacity: '0.35'
+            }));
+          }
+        });
+      }
+
+      window.drawProjectsSpiderWeb = drawProjectsSpiderWeb;
+
+      if (projectsChainWrapper && chainRows.length > 0) {
+        drawProjectsSpiderWeb();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(drawProjectsSpiderWeb);
+        }
+        window.addEventListener('resize', drawProjectsSpiderWeb, { passive: true });
+        setTimeout(drawProjectsSpiderWeb, 350);
+
+        // Small Electric-Blue Spider-Man descending smoothly along the central silk thread
+        if (chainSpidermanRunner) {
+          gsap.fromTo(chainSpidermanRunner,
+            { y: 4 },
+            {
+              y: () => Math.max(40, projectsChainWrapper.offsetHeight - chainSpidermanRunner.offsetHeight - 10),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: projectsChainWrapper,
+                start: 'top 64%',
+                end: 'bottom 58%',
+                scrub: 0.65,
+                invalidateOnRefresh: true
+              }
+            }
+          );
+        }
+
+        // Bi-directional alternating reveal per row (Right -> Left -> Right -> Left)
+        chainRows.forEach(row => {
+          const side = row.getAttribute('data-side');
+          const cardCol = row.querySelector('.chain-card-col');
+          const nodeEl = row.querySelector('.chain-web-node');
+          const calloutEl = row.querySelector('.chain-step-callout');
+          const fromX = side === 'left' ? -56 : 56;
+
+          const rowTL = createBidirectionalTimeline(row, {
+            start: 'top 86%',
+            end: 'bottom 14%'
+          });
+
+          if (nodeEl) {
+            rowTL.fromTo(nodeEl,
+              { scale: 0.35, opacity: 0 },
+              { scale: 1, opacity: 1, duration: 0.55, ease: 'back.out(2)' },
+              0
+            );
+          }
+          if (cardCol) {
+            rowTL.fromTo(cardCol,
+              { x: fromX, y: 22, opacity: 0, scale: 0.96 },
+              { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' },
+              0.08
+            );
+          }
+          if (calloutEl) {
+            rowTL.fromTo(calloutEl,
+              { x: -fromX * 0.45, opacity: 0 },
+              { x: 0, opacity: 1, duration: 0.65, ease: 'power3.out' },
+              0.16
+            );
+          }
+        });
       }
 
       // =========================================================================
@@ -1178,7 +1465,7 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
 
     if (!isTouchDevice && !prefersReducedMotion) {
       const tiltCards = document.querySelectorAll(
-        '.themed-project-card, .themed-service-card, .about-pillar-card, .process-card-v2'
+        '.themed-service-card, .about-pillar-card, .process-card-v2, .chain-project-card'
       );
 
       tiltCards.forEach(card => {

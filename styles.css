@@ -2040,17 +2040,20 @@ body {
 }
 
 /* ==========================================================================
-   05 — FEATURED PROJECTS (PROMPT INSPECTOR MODAL INTEGRATED)
+   05 — FEATURED PROJECTS (VERTICAL ALTERNATING SPIDER-WEB CHAIN)
+   Project 1 Right -> Project 2 Left -> Project 3 Right -> Project 4 Left
+   Connected with electric-blue spider-webs & gliding Blue Spider-Man
    ========================================================================== */
 .projects-section {
   position: relative;
-  background-color: var(--bg-white);
-  padding: 120px 48px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 55%, #F0F9FF 100%);
+  padding: 96px 48px 110px 48px;
   border-top: 1px solid #E2E8F0;
+  overflow: hidden;
 }
 
 .projects-container {
-  max-width: 1360px;
+  max-width: 1240px;
   margin: 0 auto;
   position: relative;
   z-index: 10;
@@ -2060,7 +2063,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 40px;
+  margin-bottom: 52px;
   flex-wrap: wrap;
   gap: 20px;
 }
@@ -2098,36 +2101,189 @@ body {
   box-shadow: var(--shadow-blue-glow);
 }
 
-.projects-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
-  gap: 34px;
+/* Chain Stage Wrapper */
+.projects-chain-wrapper {
+  position: relative;
+  width: 100%;
+  padding: 28px 0 36px 0;
 }
 
-.themed-project-card {
+/* Dynamic SVG Spider-Web Chain Canvas */
+.projects-web-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+/* Small Electric-Blue Spider-Man Gliding on Central Web Spine */
+.chain-spiderman-runner {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 58px;
+  z-index: 14;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 8px 14px rgba(2, 132, 199, 0.32));
+}
+
+.chain-spiderman-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: top center;
+  animation: spidermanGentleSway 3.6s ease-in-out infinite;
+}
+
+@keyframes spidermanGentleSway {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.4deg); }
+}
+
+.projects-chain-list {
   position: relative;
-  background: var(--bg-white);
-  border: 1px solid #E2E8F0;
-  border-radius: 14px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-subtle);
-  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), border-color var(--transition-fast);
+  gap: 54px;
+  z-index: 5;
+}
+
+/* Alternating Chain Row: [Opposite Callout] - [Web Spine] - [Project Card] */
+.project-chain-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr);
+  align-items: center;
+  position: relative;
+}
+
+.chain-card-col {
+  min-width: 0;
+}
+
+.chain-spine-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 100%;
+  min-height: 44px;
+}
+
+.chain-web-node {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #E0F2FE 0%, #38BDF8 38%, #0284C7 88%, #0C4A6E 100%);
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18), 0 4px 12px rgba(2, 132, 199, 0.38);
+  position: relative;
+  z-index: 8;
+}
+
+.chain-opposite-col {
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+}
+
+.project-chain-row.chain-right .chain-opposite-col {
+  justify-content: flex-end;
+}
+
+.project-chain-row.chain-left .chain-opposite-col {
+  justify-content: flex-start;
+}
+
+.chain-step-callout {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.chain-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #38BDF8, #0284C7);
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+}
+
+.chain-step-caption {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Chain Project Card */
+.themed-project-card.chain-project-card {
+  position: relative;
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 14px 14px 20px 14px;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.08), 0 4px 16px rgba(14, 165, 233, 0.08);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
   cursor: pointer;
 }
 
-.themed-project-card:hover {
-  transform: translateY(-8px);
+.themed-project-card.chain-project-card:hover {
+  transform: translateY(-7px) scale(1.012);
   border-color: var(--blue-primary);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: 0 26px 54px rgba(14, 165, 233, 0.18), 0 8px 22px rgba(15, 23, 42, 0.09);
+}
+
+/* Side Silk Anchor Dot where Spider-Web Strands Attach to Card */
+.card-web-anchor {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFFFFF 0%, #38BDF8 45%, #0284C7 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22), 0 3px 8px rgba(2, 132, 199, 0.35);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.card-web-anchor-left {
+  left: -8px;
+}
+
+.card-web-anchor-right {
+  right: -8px;
 }
 
 .project-thumbnail-wrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
+  border-radius: 10px;
   background: #0F172A;
 }
 
@@ -2147,26 +2303,26 @@ body {
 
 .project-card-badge {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 12px;
+  left: 12px;
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(56, 189, 248, 0.4);
   color: var(--blue-dark);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 4px 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   backdrop-filter: blur(8px);
 }
 
 .project-card-details {
-  padding: 26px;
+  padding: 16px 8px 2px 8px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   flex-grow: 1;
 }
 
@@ -2175,10 +2331,10 @@ body {
   justify-content: space-between;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--text-dim);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .project-meta-tool-tag {
@@ -2188,21 +2344,25 @@ body {
 
 .project-heading-title {
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--text-dark);
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .project-body-summary {
-  font-size: 0.94rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .project-card-footer {
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid #F1F5F9;
   display: flex;
   justify-content: space-between;
@@ -2216,7 +2376,7 @@ body {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
@@ -3014,9 +3174,17 @@ body {
     gap: 20px;
   }
 
-  .projects-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
+  .projects-horizontal-stage {
+    padding: 20px 0 18px 0;
+  }
+
+  .projects-pinned-track {
+    gap: 42px;
+    padding: 22px 60px 30px 20px;
+  }
+
+  .themed-project-card.pinned-project-card {
+    width: clamp(290px, 42vw, 350px);
   }
 
   .skills-pillars-grid {
@@ -3123,9 +3291,49 @@ body {
     gap: 16px;
   }
 
-  .projects-cards-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+  .projects-section {
+    padding: 64px 20px;
+  }
+
+  .projects-chain-wrapper {
+    padding: 16px 0 24px 0;
+  }
+
+  .projects-chain-list {
+    gap: 28px;
+  }
+
+  .project-chain-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .chain-opposite-col {
+    display: none;
+  }
+
+  .project-chain-row.chain-right .chain-spine-col,
+  .project-chain-row.chain-left .chain-spine-col {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .project-chain-row.chain-right .chain-card-col,
+  .project-chain-row.chain-left .chain-card-col {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .card-web-anchor-left,
+  .card-web-anchor-right {
+    left: -7px;
+    right: auto;
+  }
+
+  .chain-spiderman-runner {
+    left: 18px;
+    width: 38px;
   }
 
   .why-reasons-grid {
