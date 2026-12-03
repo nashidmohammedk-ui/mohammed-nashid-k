@@ -2132,7 +2132,7 @@ body {
 /* Alternating Chain Row: [Opposite Callout] - [Web Spine] - [Project Card] */
 .project-chain-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
   align-items: center;
   position: relative;
 }
@@ -2151,12 +2151,12 @@ body {
 }
 
 .chain-web-node {
-  width: 18px;
-  height: 18px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, #E0F2FE 0%, #38BDF8 38%, #0284C7 88%, #0C4A6E 100%);
+  background: #0EA5E9;
   border: 2.5px solid #FFFFFF;
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18), 0 4px 12px rgba(2, 132, 199, 0.38);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
   position: relative;
   z-index: 8;
 }
@@ -2231,27 +2231,27 @@ body {
   box-shadow: 0 26px 54px rgba(14, 165, 233, 0.18), 0 8px 22px rgba(15, 23, 42, 0.09);
 }
 
-/* Side Silk Anchor Dot where Spider-Web Strands Attach to Card */
+/* Clean minimal junction dot where the connector line meets the card */
 .card-web-anchor {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 14px;
-  height: 14px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #FFFFFF 0%, #38BDF8 45%, #0284C7 100%);
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22), 0 3px 8px rgba(2, 132, 199, 0.35);
+  background: #0EA5E9;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.14);
   z-index: 10;
   pointer-events: none;
 }
 
 .card-web-anchor-left {
-  left: -8px;
+  left: -4px;
 }
 
 .card-web-anchor-right {
-  right: -8px;
+  right: -4px;
 }
 
 .project-thumbnail-wrapper {
@@ -3303,7 +3303,7 @@ body {
 
   .card-web-anchor-left,
   .card-web-anchor-right {
-    left: -7px;
+    left: -4px;
     right: auto;
   }
 

@@ -1066,99 +1066,6 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         return el;
       }
 
-      function addRadialCobweb(parent, cx, cy, maxR, spokes, rings, baseAlpha = 0.55) {
-        const g = svgEl('g', { opacity: baseAlpha });
-        const step = (Math.PI * 2) / spokes;
-        const ptsByRing = Array.from({ length: rings }, () => []);
-
-        for (let s = 0; s < spokes; s++) {
-          const angle = s * step - Math.PI / 2;
-          const x2 = cx + Math.cos(angle) * maxR;
-          const y2 = cy + Math.sin(angle) * maxR;
-          g.appendChild(svgEl('line', {
-            x1: cx.toFixed(1), y1: cy.toFixed(1),
-            x2: x2.toFixed(1), y2: y2.toFixed(1),
-            stroke: '#0284C7',
-            'stroke-width': '1.05',
-            'stroke-linecap': 'round'
-          }));
-
-          for (let rIdx = 0; rIdx < rings; rIdx++) {
-            const rr = maxR * ((rIdx + 1) / (rings + 0.35));
-            ptsByRing[rIdx].push({
-              x: cx + Math.cos(angle) * rr,
-              y: cy + Math.sin(angle) * rr
-            });
-          }
-        }
-
-        for (let rIdx = 0; rIdx < rings; rIdx++) {
-          const ringPts = ptsByRing[rIdx];
-          for (let s = 0; s < spokes; s++) {
-            const p1 = ringPts[s];
-            const p2 = ringPts[(s + 1) % spokes];
-            const mx = (p1.x + p2.x) / 2;
-            const my = (p1.y + p2.y) / 2;
-            // Pull control point slightly toward center for authentic sagging web arc
-            const ctrlX = mx + (cx - mx) * 0.24;
-            const ctrlY = my + (cy - my) * 0.24;
-            g.appendChild(svgEl('path', {
-              d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
-              fill: 'none',
-              stroke: rIdx === rings - 1 ? '#0EA5E9' : '#38BDF8',
-              'stroke-width': '0.95'
-            }));
-          }
-        }
-        parent.appendChild(g);
-      }
-
-      function addCardFanCobweb(parent, ax, ay, towardsNx, towardsNy, radius) {
-        const g = svgEl('g', { opacity: '0.52' });
-        const baseAngle = Math.atan2(towardsNy - ay, towardsNx - ax);
-        const spread = 0.72; // ~82 deg fan opening toward spine
-        const spokeCount = 5;
-        const ringFracs = [0.42, 0.72, 0.96];
-        const ringPoints = ringFracs.map(() => []);
-
-        for (let i = 0; i < spokeCount; i++) {
-          const t = spokeCount === 1 ? 0 : (i / (spokeCount - 1)) * 2 - 1;
-          const a = baseAngle + t * spread;
-          const sx = ax + Math.cos(a) * radius;
-          const sy = ay + Math.sin(a) * radius;
-          g.appendChild(svgEl('line', {
-            x1: ax.toFixed(1), y1: ay.toFixed(1),
-            x2: sx.toFixed(1), y2: sy.toFixed(1),
-            stroke: '#0284C7',
-            'stroke-width': '1'
-          }));
-          ringFracs.forEach((f, rIdx) => {
-            ringPoints[rIdx].push({
-              x: ax + Math.cos(a) * (radius * f),
-              y: ay + Math.sin(a) * (radius * f)
-            });
-          });
-        }
-
-        ringPoints.forEach((pts) => {
-          for (let i = 0; i < pts.length - 1; i++) {
-            const p1 = pts[i];
-            const p2 = pts[i + 1];
-            const mx = (p1.x + p2.x) / 2;
-            const my = (p1.y + p2.y) / 2;
-            const cx = mx + (ax - mx) * 0.22;
-            const cy = my + (ay - my) * 0.22;
-            g.appendChild(svgEl('path', {
-              d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
-              fill: 'none',
-              stroke: '#38BDF8',
-              'stroke-width': '0.9'
-            }));
-          }
-        });
-        parent.appendChild(g);
-      }
-
       function getLayoutCenter(el, root, hasCenterTranslateY = false) {
         let x = el.offsetWidth / 2;
         let y = hasCenterTranslateY ? 0 : el.offsetHeight / 2;
@@ -1180,18 +1087,9 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         projectsWebSvg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
         projectsWebSvg.innerHTML = '';
 
-        const defs = svgEl('defs');
-        const glow = svgEl('filter', { id: 'webSilkGlow', x: '-20%', y: '-20%', width: '140%', height: '140%' });
-        glow.appendChild(svgEl('feDropShadow', {
-          dx: '0', dy: '2', stdDeviation: '2.5', 'flood-color': 'rgba(14, 165, 233, 0.28)'
-        }));
-        defs.appendChild(glow);
-        projectsWebSvg.appendChild(defs);
-
         const visibleRows = Array.from(chainRows).filter(r => r.style.display !== 'none');
         if (visibleRows.length === 0) return;
 
-        const isMobile = window.innerWidth <= 768;
         const points = visibleRows.map(row => {
           const node = row.querySelector('.chain-web-node');
           const anchor = row.querySelector('.card-web-anchor');
@@ -1209,92 +1107,24 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         const topY = 4;
         const bottomY = h - 6;
 
-        // 1. Top & Bottom Anchor Cobwebs + Vertical Central Silk Spine
-        addRadialCobweb(projectsWebSvg, spineX, topY + 10, isMobile ? 16 : 24, 7, 2, 0.45);
-        addRadialCobweb(projectsWebSvg, spineX, bottomY - 8, isMobile ? 16 : 24, 7, 2, 0.45);
-
-        // Primary Silk Line
+        // Clean straight central vertical line
         projectsWebSvg.appendChild(svgEl('line', {
           x1: spineX.toFixed(1), y1: topY.toFixed(1),
           x2: spineX.toFixed(1), y2: bottomY.toFixed(1),
-          stroke: '#0284C7',
-          'stroke-width': '2',
-          opacity: '0.78',
-          filter: 'url(#webSilkGlow)'
+          stroke: 'rgba(14, 165, 233, 0.35)',
+          'stroke-width': '1.5',
+          'stroke-linecap': 'round'
         }));
 
-        // Secondary delicate wavy silk strand around spine
-        let waveD = `M ${spineX.toFixed(1)} ${topY.toFixed(1)}`;
-        const segH = 42;
-        for (let y = topY + segH, idx = 0; y <= bottomY; y += segH, idx++) {
-          const sway = (idx % 2 === 0 ? 1 : -1) * (isMobile ? 4.5 : 7.5);
-          waveD += ` Q ${(spineX + sway).toFixed(1)} ${(y - segH / 2).toFixed(1)} ${spineX.toFixed(1)} ${y.toFixed(1)}`;
-        }
-        projectsWebSvg.appendChild(svgEl('path', {
-          d: waveD,
-          fill: 'none',
-          stroke: '#38BDF8',
-          'stroke-width': '1',
-          opacity: '0.52'
-        }));
-
-        // 2. Per-Row Radial Web Hubs + Curved Silk Bridge + Fan Anchor Web + Chain Link Diagonal
-        points.forEach((p, idx) => {
-          addRadialCobweb(projectsWebSvg, p.nx, p.ny, isMobile ? 22 : 34, 8, 3, 0.62);
-
-          const midX = (p.nx + p.ax) / 2;
-          const midY = (p.ny + p.ay) / 2;
-
-          // Tight primary silk link
-          projectsWebSvg.appendChild(svgEl('path', {
-            d: `M ${p.nx.toFixed(1)} ${p.ny.toFixed(1)} Q ${midX.toFixed(1)} ${(midY - 5).toFixed(1)} ${p.ax.toFixed(1)} ${p.ay.toFixed(1)}`,
-            fill: 'none',
-            stroke: '#0284C7',
-            'stroke-width': '1.9',
-            opacity: '0.82',
-            filter: 'url(#webSilkGlow)'
+        // Clean straight horizontal connector from center dot to card border
+        points.forEach((p) => {
+          projectsWebSvg.appendChild(svgEl('line', {
+            x1: p.nx.toFixed(1), y1: p.ny.toFixed(1),
+            x2: p.ax.toFixed(1), y2: p.ny.toFixed(1),
+            stroke: 'rgba(14, 165, 233, 0.48)',
+            'stroke-width': '1.5',
+            'stroke-linecap': 'round'
           }));
-
-          // Lower sagging silk filament
-          projectsWebSvg.appendChild(svgEl('path', {
-            d: `M ${p.nx.toFixed(1)} ${(p.ny + 3).toFixed(1)} Q ${midX.toFixed(1)} ${(midY + 13).toFixed(1)} ${p.ax.toFixed(1)} ${(p.ay + 4).toFixed(1)}`,
-            fill: 'none',
-            stroke: '#38BDF8',
-            'stroke-width': '1.1',
-            opacity: '0.68'
-          }));
-
-          // Vertical silk rungs between top & bottom tether strands
-          [0.32, 0.56, 0.78].forEach(t => {
-            const rx = p.nx + (p.ax - p.nx) * t;
-            const topYpt = p.ny + (p.ay - p.ny) * t - 2.5 * Math.sin(t * Math.PI);
-            const botYpt = p.ny + 3 + (p.ay - p.ny + 1) * t + 7 * Math.sin(t * Math.PI);
-            projectsWebSvg.appendChild(svgEl('line', {
-              x1: rx.toFixed(1), y1: topYpt.toFixed(1),
-              x2: rx.toFixed(1), y2: botYpt.toFixed(1),
-              stroke: '#38BDF8',
-              'stroke-width': '0.9',
-              opacity: '0.58'
-            }));
-          });
-
-          // Corner fan web gripping the project card
-          addCardFanCobweb(projectsWebSvg, p.ax, p.ay, p.nx, p.ny, isMobile ? 22 : 30);
-
-          // Subtle diagonal alternating chain filament to next node
-          if (idx < points.length - 1) {
-            const next = points[idx + 1];
-            const ctrlX = (p.ax + next.nx) / 2;
-            const ctrlY = (p.ay + next.ny) / 2 - 14;
-            projectsWebSvg.appendChild(svgEl('path', {
-              d: `M ${p.ax.toFixed(1)} ${p.ay.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${next.nx.toFixed(1)} ${next.ny.toFixed(1)}`,
-              fill: 'none',
-              stroke: '#0EA5E9',
-              'stroke-width': '1',
-              'stroke-dasharray': '4 4',
-              opacity: '0.35'
-            }));
-          }
         });
       }
 
