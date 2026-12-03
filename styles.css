@@ -2016,9 +2016,9 @@ body {
 }
 
 /* ==========================================================================
-   05 — FEATURED PROJECTS (VERTICAL ALTERNATING SPIDER-WEB CHAIN)
+   05 — FEATURED PROJECTS (VERTICAL ALTERNATING TIMELINE CHAIN)
    Project 1 Right -> Project 2 Left -> Project 3 Right -> Project 4 Left
-   Connected with electric-blue spider-webs & gliding Blue Spider-Man
+   Connected with clean straight lines and minimal anchor dots
    ========================================================================== */
 .projects-section {
   position: relative;
@@ -2084,8 +2084,8 @@ body {
   padding: 28px 0 36px 0;
 }
 
-/* Dynamic SVG Spider-Web Chain Canvas */
-.projects-web-svg {
+/* Dynamic SVG Timeline Spine & Connector Canvas */
+.projects-chain-svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2093,32 +2093,6 @@ body {
   pointer-events: none;
   z-index: 2;
   overflow: visible;
-}
-
-/* Small Electric-Blue Spider-Man Gliding on Central Web Spine */
-.chain-spiderman-runner {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-  width: 58px;
-  z-index: 14;
-  pointer-events: none;
-  will-change: transform;
-  filter: drop-shadow(0 8px 14px rgba(2, 132, 199, 0.32));
-}
-
-.chain-spiderman-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transform-origin: top center;
-  animation: spidermanGentleSway 3.6s ease-in-out infinite;
-}
-
-@keyframes spidermanGentleSway {
-  0%, 100% { transform: rotate(-2.4deg); }
-  50% { transform: rotate(2.4deg); }
 }
 
 .projects-chain-list {
@@ -2129,7 +2103,7 @@ body {
   z-index: 5;
 }
 
-/* Alternating Chain Row: [Opposite Callout] - [Web Spine] - [Project Card] */
+/* Alternating Chain Row: [Opposite Callout] - [Timeline Spine] - [Project Card] */
 .project-chain-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
@@ -2150,7 +2124,7 @@ body {
   min-height: 44px;
 }
 
-.chain-web-node {
+.chain-node {
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -2232,7 +2206,7 @@ body {
 }
 
 /* Clean minimal junction dot where the connector line meets the card */
-.card-web-anchor {
+.card-chain-anchor {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -2246,11 +2220,11 @@ body {
   pointer-events: none;
 }
 
-.card-web-anchor-left {
+.card-chain-anchor-left {
   left: -4px;
 }
 
-.card-web-anchor-right {
+.card-chain-anchor-right {
   right: -4px;
 }
 
@@ -3301,15 +3275,10 @@ body {
     grid-row: 1;
   }
 
-  .card-web-anchor-left,
-  .card-web-anchor-right {
+  .card-chain-anchor-left,
+  .card-chain-anchor-right {
     left: -4px;
     right: auto;
-  }
-
-  .chain-spiderman-runner {
-    left: 18px;
-    width: 38px;
   }
 
   .why-reasons-grid {

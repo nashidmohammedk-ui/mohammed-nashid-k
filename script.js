@@ -262,8 +262,8 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         });
 
         setTimeout(() => {
-          if (typeof window.drawProjectsSpiderWeb === 'function') {
-            window.drawProjectsSpiderWeb();
+          if (typeof window.drawProjectsChain === 'function') {
+            window.drawProjectsChain();
           }
           if (hasScrollTrigger) {
             ScrollTrigger.refresh();
@@ -1051,13 +1051,12 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
       }
 
       // =========================================================================
-      // E. SECTION 05 FEATURED PROJECTS — VERTICAL ALTERNATING SPIDER-WEB CHAIN
+      // E. SECTION 05 FEATURED PROJECTS — VERTICAL ALTERNATING TIMELINE CHAIN
       // Project 1 Right -> Project 2 Left -> Project 3 Right -> Project 4 Left
-      // Dynamic SVG spider-webs + gliding electric-blue Spider-Man + bi-directional reveal
+      // Clean straight center spine & horizontal connectors + bi-directional reveal
       // =========================================================================
       const projectsChainWrapper = document.getElementById('projectsChainWrapper');
-      const projectsWebSvg = document.getElementById('projectsWebSvg');
-      const chainSpidermanRunner = document.getElementById('chainSpidermanRunner');
+      const projectsChainSvg = document.getElementById('projectsChainSvg');
       const chainRows = document.querySelectorAll('.project-chain-row');
 
       function svgEl(tag, attrs = {}) {
@@ -1078,21 +1077,21 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         return { x, y };
       }
 
-      function drawProjectsSpiderWeb() {
-        if (!projectsChainWrapper || !projectsWebSvg) return;
+      function drawProjectsChain() {
+        if (!projectsChainWrapper || !projectsChainSvg) return;
         const w = projectsChainWrapper.offsetWidth;
         const h = projectsChainWrapper.offsetHeight;
         if (w <= 0 || h <= 0) return;
 
-        projectsWebSvg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
-        projectsWebSvg.innerHTML = '';
+        projectsChainSvg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+        projectsChainSvg.innerHTML = '';
 
         const visibleRows = Array.from(chainRows).filter(r => r.style.display !== 'none');
         if (visibleRows.length === 0) return;
 
         const points = visibleRows.map(row => {
-          const node = row.querySelector('.chain-web-node');
-          const anchor = row.querySelector('.card-web-anchor');
+          const node = row.querySelector('.chain-node');
+          const anchor = row.querySelector('.card-chain-anchor');
           const nPt = getLayoutCenter(node, projectsChainWrapper, false);
           const aPt = getLayoutCenter(anchor, projectsChainWrapper, true);
           return {
@@ -1108,7 +1107,7 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         const bottomY = h - 6;
 
         // Clean straight central vertical line
-        projectsWebSvg.appendChild(svgEl('line', {
+        projectsChainSvg.appendChild(svgEl('line', {
           x1: spineX.toFixed(1), y1: topY.toFixed(1),
           x2: spineX.toFixed(1), y2: bottomY.toFixed(1),
           stroke: 'rgba(14, 165, 233, 0.35)',
@@ -1118,7 +1117,7 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
 
         // Clean straight horizontal connector from center dot to card border
         points.forEach((p) => {
-          projectsWebSvg.appendChild(svgEl('line', {
+          projectsChainSvg.appendChild(svgEl('line', {
             x1: p.nx.toFixed(1), y1: p.ny.toFixed(1),
             x2: p.ax.toFixed(1), y2: p.ny.toFixed(1),
             stroke: 'rgba(14, 165, 233, 0.48)',
@@ -1128,39 +1127,21 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         });
       }
 
-      window.drawProjectsSpiderWeb = drawProjectsSpiderWeb;
+      window.drawProjectsChain = drawProjectsChain;
 
       if (projectsChainWrapper && chainRows.length > 0) {
-        drawProjectsSpiderWeb();
+        drawProjectsChain();
         if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(drawProjectsSpiderWeb);
+          document.fonts.ready.then(drawProjectsChain);
         }
-        window.addEventListener('resize', drawProjectsSpiderWeb, { passive: true });
-        setTimeout(drawProjectsSpiderWeb, 350);
-
-        // Small Electric-Blue Spider-Man descending smoothly along the central silk thread
-        if (chainSpidermanRunner) {
-          gsap.fromTo(chainSpidermanRunner,
-            { y: 4 },
-            {
-              y: () => Math.max(40, projectsChainWrapper.offsetHeight - chainSpidermanRunner.offsetHeight - 10),
-              ease: 'none',
-              scrollTrigger: {
-                trigger: projectsChainWrapper,
-                start: 'top 64%',
-                end: 'bottom 58%',
-                scrub: 0.65,
-                invalidateOnRefresh: true
-              }
-            }
-          );
-        }
+        window.addEventListener('resize', drawProjectsChain, { passive: true });
+        setTimeout(drawProjectsChain, 350);
 
         // Bi-directional alternating reveal per row (Right -> Left -> Right -> Left)
         chainRows.forEach(row => {
           const side = row.getAttribute('data-side');
           const cardCol = row.querySelector('.chain-card-col');
-          const nodeEl = row.querySelector('.chain-web-node');
+          const nodeEl = row.querySelector('.chain-node');
           const calloutEl = row.querySelector('.chain-step-callout');
           const fromX = side === 'left' ? -56 : 56;
 
