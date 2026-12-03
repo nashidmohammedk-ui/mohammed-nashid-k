@@ -297,15 +297,15 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         video: 'assets/project-cocowhite.mp4?v=2',
         img: 'assets/project-cocowhite.jpg'
       },
-      cocowhiteFilm: {
-        title: 'CoCoWhite — Brand Film & Everyday Essentials',
-        badge: 'AI COMMERCIAL REEL • 9:16 VERTICAL',
-        desc: '30-second vertical commercial narrative crafted for CoCoWhite tissues. Captures authentic daily touchpoints across art play, fine dining, office spills, gym recovery, and gentle family care.',
-        prompt: '/imagine prompt: Vertical lifestyle brand commercial for CoCoWhite premium tissues, rich purple-to-cyan gradient packaging, warm editorial cinematography across everyday scenes: child finger-painting, fine dining hospitality, office coffee cleanup, post-workout gym wipe, kitchen prep, and gentle baby care, concluding with misty studio packshot, shot on ARRI Alexa Mini, 8k --ar 9:16 --v 6.0',
-        engine: 'Kling AI + Minimax Hailuo AI',
-        ar: '9:16 Vertical Reel (4K)',
-        video: 'assets/project-cocowhite-brand.mp4',
-        img: 'assets/project-cocowhite.jpg'
+      myjuice: {
+        title: 'My Juice Cocktail — Seedance AI Commercial',
+        badge: 'SEEDANCE AI VIDEO • 16:9 BEVERAGE COMMERCIAL',
+        desc: 'High-speed commercial campaign created with Seedance AI for My Juice Cocktail. Features macro slow-motion splashes of cubed mango, green grapes, almonds, pistachios, and saffron strands paired with thick, silky smoothie pours into branded glassware.',
+        prompt: '/seedance prompt: High-speed macro commercial for My Juice Cocktail, warm golden bokeh café backdrop. Sequence of 4 signature blends: exploded mid-air tropical fruit cubes and crystal ice splash, creamy milk explosion with flying almonds & cashews, vibrant pistachio milk wave, and golden saffron-cashew burst, each cutting to thick velvety smoothie pours into branded glass tumblers --ar 16:9 --model seedance',
+        engine: 'Seedance AI + Sound Design',
+        ar: '16:9 Widescreen HD',
+        video: 'assets/project-my-juice-cocktail.mp4',
+        img: 'assets/project-perfume.svg'
       },
       cyberpunk: {
         title: 'Cyberpunk Neon Noir — Cinematic AI Commercial',
