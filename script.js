@@ -579,8 +579,10 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
     }
 
     // =========================================================================
-    // 9. HERO SECTION CINEMATIC ENTRANCE (DIRECT LOAD, NO LOCK SCREEN)
+    // 9. HERO SECTION CINEMATIC ENTRANCE (REPLAYS ON SCROLL BACK TO TOP)
     // =========================================================================
+    let heroReplayTL = null;
+
     function triggerHeroEntrance() {
       document.body.classList.add('preloader-done');
 
@@ -592,34 +594,55 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
       }
 
       if (hasGSAP && !prefersReducedMotion) {
-        const heroTL = gsap.timeline({ defaults: { ease: 'power4.out' } });
+        // Navbar slides down cleanly on initial load and stays fixed & visible
+        gsap.fromTo('#mainNavbar', { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out' });
 
-        // Navbar slide down
-        heroTL.fromTo('#mainNavbar', { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, 0);
+        heroReplayTL = gsap.timeline({ defaults: { ease: 'power4.out' }, paused: true });
 
         // Hero Brand left
-        heroTL.fromTo('.hero-brand-left', { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9 }, 0.1);
+        heroReplayTL.fromTo('.hero-brand-left', { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.85 }, 0.05);
 
         // Stacked PORTFOLIO Graphic wipe
-        heroTL.fromTo('.hero-portfolio-logo-img', { clipPath: 'inset(100% 0% 0% 0%)', y: 35, opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1, duration: 1.1 }, 0.2);
+        heroReplayTL.fromTo('.hero-portfolio-logo-img', { clipPath: 'inset(100% 0% 0% 0%)', y: 35, opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1, duration: 1.05 }, 0.15);
 
         // Tagline Word-by-Word Reveal
         const taglineWords = document.querySelectorAll('.hero-tagline-phrase .word-reveal');
         if (taglineWords.length > 0) {
-          heroTL.fromTo(taglineWords, { y: '120%', opacity: 0 }, { y: '0%', opacity: 1, stagger: 0.08, duration: 0.95 }, 0.35);
+          heroReplayTL.fromTo(taglineWords, { y: '120%', opacity: 0 }, { y: '0%', opacity: 1, stagger: 0.08, duration: 0.9 }, 0.28);
         } else {
-          heroTL.fromTo('.hero-tagline-phrase', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 }, 0.35);
+          heroReplayTL.fromTo('.hero-tagline-phrase', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85 }, 0.28);
         }
 
         // Year Callout
-        heroTL.fromTo('.spaced-year-callout', { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8 }, 0.5);
+        heroReplayTL.fromTo('.spaced-year-callout', { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.75 }, 0.42);
 
         // Hero Portrait Reveal (Crystal Clear, Zero Blur)
-        heroTL.fromTo('.hero-portrait-theme-img',
+        heroReplayTL.fromTo('.hero-portrait-theme-img',
           { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0 },
-          { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.1, ease: 'power3.out' },
-          0.2
+          { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.05, ease: 'power3.out' },
+          0.15
         );
+
+        // Play immediately on load
+        heroReplayTL.play(0);
+
+        // Replay Hero entrance whenever user scrolls back up into #home
+        const homeSection = document.getElementById('home');
+        if (homeSection && hasScrollTrigger) {
+          ScrollTrigger.create({
+            trigger: homeSection,
+            start: 'top 85%',
+            end: 'bottom 25%',
+            onEnterBack: () => heroReplayTL.restart(true)
+          });
+
+          ScrollTrigger.create({
+            trigger: homeSection,
+            start: 'top bottom',
+            end: 'bottom top',
+            onLeave: () => heroReplayTL.pause(0)
+          });
+        }
 
       } else {
         const heroCol = document.querySelector('.hero-portrait-col');
@@ -666,22 +689,27 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
     }
 
     // =========================================================================
-    // 11. AMBIENT BACKGROUND PARTICLE CANVAS (SUBTLE FLOATING EMBERS)
-    // Matches video 00:01 - 00:46 ethereal ambient particles
+    // 11. AMBIENT BACKGROUND LUMINOUS BLUE DOTS (HI-DPI BOKEH PARTICLES)
+    // Rich visible electric sky-blue glowing dots with outer aura & mouse gleam
     // =========================================================================
     const canvas = document.getElementById('ambientMotionCanvas');
     if (canvas && !prefersReducedMotion) {
       const ctx = canvas.getContext('2d');
       let width = 0;
       let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
       let particles = [];
       let mouseX = -1000;
       let mouseY = -1000;
       let animFrameId = null;
 
       function resizeCanvas() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas, { passive: true });
@@ -696,18 +724,41 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         mouseY = -1000;
       });
 
-      const particleCount = window.innerWidth < 768 ? 14 : 34;
+      const particleCount = window.innerWidth < 768 ? 22 : 48;
+      const bluePalette = [
+        '2, 132, 199',   // Crisp cobalt sky blue (#0284C7)
+        '14, 165, 233',  // Vibrant electric sky blue (#0EA5E9)
+        '56, 189, 248'   // Luminous bright cyan blue (#38BDF8)
+      ];
 
       for (let i = 0; i < particleCount; i++) {
+        const tier = Math.random();
+        const isForeground = tier > 0.68;
+        const isMid = tier > 0.28 && tier <= 0.68;
+
+        const radius = isForeground
+          ? Math.random() * 1.8 + 3.2   // 3.2px - 5.0px crisp orbs
+          : isMid
+          ? Math.random() * 1.2 + 2.2   // 2.2px - 3.4px mid dots
+          : Math.random() * 0.9 + 1.4;  // 1.4px - 2.3px fine ambient dots
+
+        const baseAlpha = isForeground
+          ? Math.random() * 0.22 + 0.58 // 0.58 - 0.80
+          : isMid
+          ? Math.random() * 0.20 + 0.44 // 0.44 - 0.64
+          : Math.random() * 0.16 + 0.30; // 0.30 - 0.46
+
         particles.push({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          radius: Math.random() * 2 + 1,
-          baseAlpha: Math.random() * 0.45 + 0.15,
-          speedY: Math.random() * 0.45 + 0.25,
-          driftSpeed: Math.random() * 0.02 + 0.01,
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius,
+          baseAlpha,
+          hasRing: isForeground,
+          speedY: Math.random() * 0.48 + 0.24,
+          swayAmp: Math.random() * 0.45 + 0.2,
+          driftSpeed: Math.random() * 0.018 + 0.008,
           phase: Math.random() * Math.PI * 2,
-          color: Math.random() > 0.35 ? '56, 189, 248' : '186, 230, 253'
+          color: bluePalette[i % bluePalette.length]
         });
       }
 
@@ -717,35 +768,65 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.y -= p.speedY;
-          p.x += Math.sin(p.phase) * 0.45;
+          p.x += Math.sin(p.phase) * p.swayAmp;
           p.phase += p.driftSpeed;
 
-          // Mouse proximity deflection
+          let boostAlpha = 0;
+          let scaleBoost = 1;
+
+          // Mouse proximity gleam & gentle deflection
           const dx = p.x - mouseX;
           const dy = p.y - mouseY;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 110 && dist > 0) {
-            const force = (110 - dist) / 110;
-            p.x += (dx / dist) * force * 1.5;
-            p.y += (dy / dist) * force * 1.5;
+          if (dist < 140 && dist > 0) {
+            const force = (140 - dist) / 140;
+            p.x += (dx / dist) * force * 1.4;
+            p.y += (dy / dist) * force * 1.4;
+            boostAlpha = force * 0.22;
+            scaleBoost = 1 + force * 0.25;
           }
 
-          if (p.y < -10) {
-            p.y = height + 10;
+          if (p.y < -20) {
+            p.y = height + 20;
             p.x = Math.random() * width;
           }
-          if (p.x < -10) p.x = width + 10;
-          if (p.x > width + 10) p.x = -10;
+          if (p.x < -20) p.x = width + 20;
+          if (p.x > width + 20) p.x = -20;
 
-          const alphaPulse = p.baseAlpha + Math.sin(p.phase * 1.5) * 0.12;
-          const alpha = Math.max(0.08, Math.min(0.75, alphaPulse));
+          const alphaPulse = p.baseAlpha + Math.sin(p.phase * 1.6) * 0.14 + boostAlpha;
+          const alpha = Math.max(0.22, Math.min(0.95, alphaPulse));
+          const r = p.radius * scaleBoost;
+          const auraRadius = r * 3.6;
 
+          // 1. Soft Luminous Radial Glow Halo
+          const halo = ctx.createRadialGradient(p.x, p.y, r * 0.2, p.x, p.y, auraRadius);
+          halo.addColorStop(0, `rgba(${p.color}, ${Math.min(0.55, alpha * 0.65)})`);
+          halo.addColorStop(0.5, `rgba(${p.color}, ${alpha * 0.22})`);
+          halo.addColorStop(1, `rgba(${p.color}, 0)`);
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${p.color}, ${alpha})`;
-          ctx.shadowBlur = p.radius * 4;
-          ctx.shadowColor = `rgba(${p.color}, 0.8)`;
+          ctx.arc(p.x, p.y, auraRadius, 0, Math.PI * 2);
+          ctx.fillStyle = halo;
           ctx.fill();
+
+          // 2. Crisp Luminous Blue Dot Core
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.color}, ${alpha})`;
+          ctx.fill();
+
+          // 3. Subtle Delicate Outer Ring + Specular Center on Foreground Orbs
+          if (p.hasRing) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 1.75, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${p.color}, ${alpha * 0.32})`;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(p.x - r * 0.25, p.y - r * 0.25, r * 0.35, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.65})`;
+            ctx.fill();
+          }
         }
 
         if (!document.hidden) {
@@ -766,77 +847,86 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
     }
 
     // =========================================================================
-    // 12. GSAP SCROLLTRIGGER REVEAL SYSTEM (STEP 3.B & STEP 4)
-    // Word-masked typography reveals, staggered card cascades, clip-paths
+    // 12. BI-DIRECTIONAL GSAP SCROLLTRIGGER REVEAL SYSTEM
+    // Replays cleanly BOTH scrolling down AND scrolling back up; resets only off-screen
     // =========================================================================
     if (hasGSAP && hasScrollTrigger && !prefersReducedMotion) {
 
-      // A. Section Titles: Word-by-Word Clip-Path Reveal
-      document.querySelectorAll('.section-title-large').forEach(title => {
-        if (title.closest('#about')) return; // Handled in dedicated About Me timeline below
-        if (!title.querySelector('.word-mask')) {
+      function createBidirectionalTimeline(triggerEl, options = {}) {
+        const tl = gsap.timeline({
+          paused: true,
+          defaults: { ease: 'power3.out' },
+          ...(options.tlVars || {})
+        });
+
+        const playStart = options.start || 'top 86%';
+        const playEnd = options.end || 'bottom 14%';
+
+        ScrollTrigger.create({
+          trigger: triggerEl,
+          start: playStart,
+          end: playEnd,
+          onEnter: () => {
+            tl.restart(true);
+            if (options.onPlay) options.onPlay();
+          },
+          onEnterBack: () => {
+            tl.restart(true);
+            if (options.onPlay) options.onPlay();
+          }
+        });
+
+        // Only reset silently once 100% outside viewport (never hides visible elements)
+        ScrollTrigger.create({
+          trigger: triggerEl,
+          start: 'top bottom',
+          end: 'bottom top',
+          onLeave: () => {
+            tl.pause(0);
+            if (options.onReset) options.onReset();
+          },
+          onLeaveBack: () => {
+            tl.pause(0);
+            if (options.onReset) options.onReset();
+          }
+        });
+
+        return tl;
+      }
+
+      // A. Section Header Blocks & Word-Masked Titles (excluding #about which has its own unified suite)
+      document.querySelectorAll('.section-header-block').forEach(block => {
+        if (block.closest('#about')) return;
+
+        const tag = block.querySelector('.brand-accent-tag');
+        const microTag = block.querySelector('.section-micro-tag');
+        const title = block.querySelector('.section-title-large');
+        const subtitle = block.querySelector('.section-subtitle-text');
+
+        if (title && !title.querySelector('.word-mask')) {
           const words = title.textContent.trim().split(/\s+/);
           title.innerHTML = words.map(w => `<span class="word-mask"><span class="word-reveal">${w}</span></span>`).join(' ');
         }
+        const words = title ? title.querySelectorAll('.word-reveal') : null;
 
-        const section = title.closest('section') || title.parentElement;
-        const words = title.querySelectorAll('.word-reveal');
-
-        gsap.from(words, {
-          scrollTrigger: {
-            trigger: title,
-            start: 'top 85%',
-            toggleActions: 'play none none none'
-          },
-          y: '115%',
-          opacity: 0,
-          stagger: 0.05,
-          duration: 0.85,
-          ease: 'power4.out'
-        });
-      });
-
-      // Section Micro-Tags & Subtitles
-      document.querySelectorAll('.section-header-block').forEach(block => {
-        if (block.closest('#about')) return;
-        const tag = block.querySelector('.brand-accent-tag');
-        const microTag = block.querySelector('.section-micro-tag');
-        const subtitle = block.querySelector('.section-subtitle-text');
+        const headerTL = createBidirectionalTimeline(block, { start: 'top 88%', end: 'bottom 12%' });
 
         if (tag) {
-          gsap.from(tag, {
-            scrollTrigger: { trigger: block, start: 'top 85%' },
-            scale: 0.8,
-            opacity: 0,
-            duration: 0.6,
-            ease: 'back.out(2)'
-          });
+          headerTL.fromTo(tag, { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: 'back.out(2)' }, 0);
         }
-
         if (microTag) {
-          gsap.from(microTag, {
-            scrollTrigger: { trigger: block, start: 'top 85%' },
-            x: -25,
-            opacity: 0,
-            duration: 0.7,
-            ease: 'power3.out'
-          });
+          headerTL.fromTo(microTag, { x: -25, opacity: 0 }, { x: 0, opacity: 1, duration: 0.65 }, 0.05);
         }
-
+        if (words && words.length > 0) {
+          headerTL.fromTo(words, { y: '115%', opacity: 0 }, { y: '0%', opacity: 1, stagger: 0.05, duration: 0.8, ease: 'power4.out' }, 0.1);
+        }
         if (subtitle) {
-          gsap.from(subtitle, {
-            scrollTrigger: { trigger: block, start: 'top 85%' },
-            y: 20,
-            opacity: 0,
-            duration: 0.8,
-            delay: 0.15,
-            ease: 'power3.out'
-          });
+          headerTL.fromTo(subtitle, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75 }, 0.22);
         }
       });
 
       // =========================================================================
-      // B. SECTION 02 ABOUT ME — EDITORIAL MOTION SUITE (MATCHING REFERENCE VIDEO)
+      // B. SECTION 02 ABOUT ME — EDITORIAL MOTION SUITE (BI-DIRECTIONAL)
       // Top-to-bottom line wipe, upward text reveal, staggered row-by-row 2x2 grid
       // =========================================================================
       const aboutSection = document.getElementById('about');
@@ -854,109 +944,100 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         }
         const aboutWords = aboutTitle ? aboutTitle.querySelectorAll('.word-reveal') : null;
 
-        const aboutTL = gsap.timeline({
-          scrollTrigger: {
-            trigger: aboutSection,
-            start: 'top 75%',
-            toggleActions: 'play none none none'
-          },
-          defaults: { ease: 'power3.out' }
-        });
+        const aboutTL = createBidirectionalTimeline(aboutSection, { start: 'top 80%', end: 'bottom 20%' });
 
-        // 1. Accent Line: draws top-to-bottom (Frame 0 -> Frame 3 in reference video)
         if (aboutLine) {
-          aboutTL.fromTo(aboutLine,
-            { scaleY: 0 },
-            { scaleY: 1, duration: 1.15, ease: 'power2.inOut' },
-            0
-          );
+          aboutTL.fromTo(aboutLine, { scaleY: 0 }, { scaleY: 1, duration: 1.05, ease: 'power2.inOut' }, 0);
         }
-
-        // 2. Micro Tag: subtle upward slide & fade
         if (aboutTag) {
-          aboutTL.fromTo(aboutTag,
-            { y: 22, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.65 },
-            0.1
-          );
+          aboutTL.fromTo(aboutTag, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 0.08);
         }
-
-        // 3. Title: word-masked slide up
         if (aboutWords && aboutWords.length > 0) {
-          aboutTL.fromTo(aboutWords,
-            { y: '115%', opacity: 0 },
-            { y: '0%', opacity: 1, stagger: 0.08, duration: 0.8 },
-            0.18
-          );
+          aboutTL.fromTo(aboutWords, { y: '115%', opacity: 0 }, { y: '0%', opacity: 1, stagger: 0.08, duration: 0.78 }, 0.16);
         } else if (aboutTitle) {
-          aboutTL.fromTo(aboutTitle,
-            { y: 30, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.8 },
-            0.18
-          );
+          aboutTL.fromTo(aboutTitle, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.78 }, 0.16);
         }
-
-        // 4. Narrative Paragraphs: staggered upward fade-in
         if (aboutParas.length > 0) {
-          aboutTL.fromTo(aboutParas,
-            { y: 25, opacity: 0 },
-            { y: 0, opacity: 1, stagger: 0.12, duration: 0.8 },
-            0.32
-          );
+          aboutTL.fromTo(aboutParas, { y: 25, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.75 }, 0.28);
         }
-
-        // 5. 2x2 Grid - Row 1 cards entrance (Frame 1 -> Frame 2 in reference video)
         if (row1Cards.length > 0) {
-          aboutTL.fromTo(row1Cards,
-            { y: 45, opacity: 0, scale: 0.95 },
-            { y: 0, opacity: 1, scale: 1, stagger: 0.12, duration: 0.85 },
-            0.38
-          );
+          aboutTL.fromTo(row1Cards, { y: 45, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, stagger: 0.1, duration: 0.8 }, 0.34);
         }
-
-        // 6. 2x2 Grid - Row 2 cards entrance (Frame 2 -> Frame 3 in reference video)
         if (row2Cards.length > 0) {
-          aboutTL.fromTo(row2Cards,
-            { y: 45, opacity: 0, scale: 0.95 },
-            { y: 0, opacity: 1, scale: 1, stagger: 0.12, duration: 0.85 },
-            0.58
-          );
+          aboutTL.fromTo(row2Cards, { y: 45, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, stagger: 0.1, duration: 0.8 }, 0.52);
         }
       }
 
-      // C. Section 03 Services Cards (STEP 3.D)
-      const serviceCards = document.querySelectorAll('.service-card');
-      if (serviceCards.length > 0) {
-        gsap.from(serviceCards, {
-          scrollTrigger: { trigger: '.services-cards-grid', start: 'top 80%' },
-          y: 65,
-          opacity: 0,
-          scale: 0.93,
-          stagger: 0.12,
-          duration: 0.9,
-          ease: 'power3.out'
-        });
+      // =========================================================================
+      // C. SECTION 03 SERVICES CARDS (.themed-service-card — BI-DIRECTIONAL)
+      // =========================================================================
+      const servicesGrid = document.querySelector('.services-cards-grid');
+      const serviceCards = document.querySelectorAll('.themed-service-card');
+      if (servicesGrid && serviceCards.length > 0) {
+        const servicesTL = createBidirectionalTimeline(servicesGrid, { start: 'top 84%', end: 'bottom 16%' });
+        servicesTL.fromTo(serviceCards,
+          { y: 55, opacity: 0, scale: 0.94 },
+          { y: 0, opacity: 1, scale: 1, stagger: 0.1, duration: 0.85 },
+          0
+        );
       }
 
-      // D. Section 04 Process Steps Entrance & Interactive Accordion
+      // =========================================================================
+      // D. SECTION 04 PROCESS STEPS & TYPEWRITER (BI-DIRECTIONAL)
+      // =========================================================================
+      const processGrid = document.querySelector('.process-steps-grid');
       const processCards = document.querySelectorAll('.process-card-v2');
-      if (processCards.length > 0) {
-        gsap.from(processCards, {
-          scrollTrigger: { trigger: '.process-steps-grid', start: 'top 80%' },
-          y: 50,
-          opacity: 0,
-          scale: 0.94,
-          stagger: 0.12,
-          duration: 0.85,
-          ease: 'power3.out'
+      let activeTypingTimer = null;
+
+      function runProcessTypewriter(card) {
+        const textEl = card ? card.querySelector('.process-typed-text') : null;
+        if (!textEl || !textEl.dataset.text) return;
+        if (activeTypingTimer) clearInterval(activeTypingTimer);
+        const targetText = textEl.dataset.text;
+        textEl.textContent = '';
+        textEl.classList.add('typing');
+        let i = 0;
+        activeTypingTimer = setInterval(() => {
+          textEl.textContent = targetText.slice(0, ++i);
+          if (i >= targetText.length) {
+            clearInterval(activeTypingTimer);
+            activeTypingTimer = null;
+            textEl.classList.remove('typing');
+          }
+        }, 45);
+      }
+
+      if (processGrid && processCards.length > 0) {
+        const processTL = createBidirectionalTimeline(processGrid, {
+          start: 'top 84%',
+          end: 'bottom 16%',
+          onPlay: () => {
+            const activeCard = processGrid.querySelector('.process-card-v2.active') || processCards[0];
+            runProcessTypewriter(activeCard);
+          },
+          onReset: () => {
+            if (activeTypingTimer) {
+              clearInterval(activeTypingTimer);
+              activeTypingTimer = null;
+            }
+            const activeEl = processGrid.querySelector('.process-card-v2.active .process-typed-text');
+            if (activeEl) {
+              activeEl.textContent = '';
+              activeEl.classList.remove('typing');
+            }
+          }
         });
 
-        let activeTypingTimer = null;
+        processTL.fromTo(processCards,
+          { y: 50, opacity: 0, scale: 0.94 },
+          { y: 0, opacity: 1, scale: 1, stagger: 0.12, duration: 0.85 },
+          0
+        );
+
         processCards.forEach(card => {
           card.addEventListener('click', () => {
             if (card.classList.contains('active')) return;
 
-            // Deactivate other cards
             processCards.forEach(c => {
               c.classList.remove('active');
               const bar = c.querySelector('.process-card-bar');
@@ -967,7 +1048,6 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
               }
             });
 
-            // Activate clicked card
             card.classList.add('active');
             const bar = card.querySelector('.process-card-bar');
             if (bar) bar.setAttribute('aria-expanded', 'true');
@@ -976,73 +1056,46 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
               chev.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>';
             }
 
-            // Typewriter effect on the newly opened card
-            const textEl = card.querySelector('.process-typed-text');
-            if (textEl && textEl.dataset.text) {
-              if (activeTypingTimer) clearInterval(activeTypingTimer);
-              const targetText = textEl.dataset.text;
-              textEl.textContent = '';
-              textEl.classList.add('typing');
-              let i = 0;
-              activeTypingTimer = setInterval(() => {
-                textEl.textContent = targetText.slice(0, ++i);
-                if (i >= targetText.length) {
-                  clearInterval(activeTypingTimer);
-                  textEl.classList.remove('typing');
-                }
-              }, 55);
-            }
-
+            runProcessTypewriter(card);
             playClickSound(650, 'sine', 0.04);
           });
         });
       }
 
-      // E. Section 05 Featured Projects Gallery (STEP 3.C)
+      // =========================================================================
+      // E. SECTION 05 FEATURED PROJECTS GALLERY (BI-DIRECTIONAL)
+      // =========================================================================
+      const projectsGridEl = document.getElementById('projectsGrid');
       const projectCardsEl = document.querySelectorAll('.themed-project-card');
-      if (projectCardsEl.length > 0) {
-        gsap.from(projectCardsEl, {
-          scrollTrigger: { trigger: '#projectsGrid', start: 'top 80%' },
-          y: 70,
-          opacity: 0,
-          scale: 0.93,
-          stagger: 0.18,
-          duration: 1,
-          ease: 'power3.out'
-        });
+      if (projectsGridEl && projectCardsEl.length > 0) {
+        const projectsTL = createBidirectionalTimeline(projectsGridEl, { start: 'top 84%', end: 'bottom 16%' });
+        projectsTL.fromTo(projectCardsEl,
+          { y: 60, opacity: 0, scale: 0.94 },
+          { y: 0, opacity: 1, scale: 1, stagger: 0.14, duration: 0.9 },
+          0
+        );
       }
 
-      // F. Section 06 Contact & Footer (STEP 3.F)
+      // =========================================================================
+      // F. SECTION 06 CONTACT & FOOTER (BI-DIRECTIONAL)
+      // =========================================================================
+      const contactLayout = document.querySelector('.contact-two-col-layout');
       const contactMeta = document.querySelector('.contact-meta-group');
-      const contactFormCard = document.querySelector('.contact-form-card');
-      if (contactMeta) {
-        gsap.from(contactMeta, {
-          scrollTrigger: { trigger: '#contact', start: 'top 80%' },
-          x: -50,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out'
-        });
-      }
-      if (contactFormCard) {
-        gsap.from(contactFormCard, {
-          scrollTrigger: { trigger: '#contact', start: 'top 80%' },
-          x: 50,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out'
-        });
+      const contactFormCard = document.querySelector('.contact-inquiry-box');
+      if (contactLayout) {
+        const contactTL = createBidirectionalTimeline(contactLayout, { start: 'top 84%', end: 'bottom 16%' });
+        if (contactMeta) {
+          contactTL.fromTo(contactMeta, { x: -45, opacity: 0 }, { x: 0, opacity: 1, duration: 0.85 }, 0);
+        }
+        if (contactFormCard) {
+          contactTL.fromTo(contactFormCard, { x: 45, opacity: 0 }, { x: 0, opacity: 1, duration: 0.85 }, 0.12);
+        }
       }
 
       const footerRow = document.querySelector('.footer-row');
       if (footerRow) {
-        gsap.from(footerRow, {
-          scrollTrigger: { trigger: '.footer-row', start: 'top 95%' },
-          y: 35,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out'
-        });
+        const footerTL = createBidirectionalTimeline(footerRow, { start: 'top 95%', end: 'bottom top' });
+        footerTL.fromTo(footerRow, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75 }, 0);
       }
 
       // I. Subtle Parallax Movement for Ambient Orbs & Arcs
@@ -1125,7 +1178,7 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
 
     if (!isTouchDevice && !prefersReducedMotion) {
       const tiltCards = document.querySelectorAll(
-        '.themed-project-card, .service-card, .about-pillar-card, .process-card-v2'
+        '.themed-project-card, .themed-service-card, .about-pillar-card, .process-card-v2'
       );
 
       tiltCards.forEach(card => {

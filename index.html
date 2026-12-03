@@ -552,23 +552,6 @@
     </div>
   </section>
 
-  <!-- User Typewriter Animation Script -->
-  <script>
-  (function() {
-    const el = document.getElementById('typed');
-    if (!el || !el.dataset.text) return;
-    const text = el.dataset.text;
-    new IntersectionObserver(([e], o) => {
-      if (!e.isIntersecting) return;
-      o.disconnect(); let i = 0;
-      const id = setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(id); }, 55);
-    }, { threshold: .5 }).observe(el);
-  })();
-  </script>
-
-    </div>
-  </section>
-
   <!-- ========================================================================
        SECTION 05 — FEATURED PROJECTS
        ======================================================================== -->
