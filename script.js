@@ -971,11 +971,33 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
       }
 
       // =========================================================================
-      // D. SECTION 04 PROCESS STEPS & TYPEWRITER (BI-DIRECTIONAL)
+      // D. SECTION 04 PROCESS STEPS, KINETIC 3D CYLINDER ROLL & TYPEWRITER (BI-DIRECTIONAL)
+      // Clones kinetic staggered 3D character barrel roll + syncs interactive 4-step cards
       // =========================================================================
+      const processSection = document.getElementById('process');
+      const processKineticStage = document.getElementById('processKineticStage');
+      const processKineticPill = document.getElementById('processKineticPill');
+      const processKineticCaption = document.getElementById('processKineticCaption');
+      const kineticSlides = Array.from(document.querySelectorAll('.process-kinetic-slide'));
+      const kineticDots = Array.from(document.querySelectorAll('.kinetic-dot'));
       const processGrid = document.querySelector('.process-steps-grid');
-      const processCards = document.querySelectorAll('.process-card-v2');
+      const processCards = Array.from(document.querySelectorAll('.process-card-v2'));
       let activeTypingTimer = null;
+      let processCycleTimer = null;
+      let currentProcessStep = 1;
+
+      function splitKineticChars(el) {
+        if (!el || el.dataset.splitDone === '1') return;
+        const raw = el.textContent.trim();
+        const words = raw.split(/\s+/);
+        el.innerHTML = words.map(word => {
+          const chars = Array.from(word).map(ch => `<span class="k-char">${ch}</span>`).join('');
+          return `<span class="k-word">${chars}</span>`;
+        }).join(' ');
+        el.dataset.splitDone = '1';
+      }
+
+      kineticSlides.forEach(splitKineticChars);
 
       function runProcessTypewriter(card) {
         const textEl = card ? card.querySelector('.process-typed-text') : null;
@@ -992,18 +1014,135 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
             activeTypingTimer = null;
             textEl.classList.remove('typing');
           }
-        }, 45);
+        }, 38);
+      }
+
+      function syncProcessCardsUI(stepNum) {
+        processCards.forEach(c => {
+          const isMatch = parseInt(c.getAttribute('data-step'), 10) === stepNum;
+          c.classList.toggle('active', isMatch);
+          const bar = c.querySelector('.process-card-bar');
+          if (bar) bar.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+          const chev = c.querySelector('.process-chevron');
+          if (chev) {
+            chev.innerHTML = isMatch
+              ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>'
+              : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+          }
+        });
+        kineticDots.forEach(d => {
+          d.classList.toggle('active', parseInt(d.getAttribute('data-step'), 10) === stepNum);
+        });
+      }
+
+      function rollToProcessStep(targetStep, isEntrance = false) {
+        const nextSlide = kineticSlides.find(s => parseInt(s.getAttribute('data-step'), 10) === targetStep) || kineticSlides[0];
+        if (!nextSlide) return;
+
+        const prevStep = currentProcessStep;
+        const prevSlide = kineticSlides.find(s => parseInt(s.getAttribute('data-step'), 10) === prevStep);
+        if (!isEntrance && prevStep === targetStep) return;
+
+        currentProcessStep = targetStep;
+        syncProcessCardsUI(targetStep);
+
+        const activeCard = processCards.find(c => parseInt(c.getAttribute('data-step'), 10) === targetStep) || processCards[0];
+        if (activeCard) runProcessTypewriter(activeCard);
+
+        if (processKineticPill) {
+          processKineticPill.textContent = nextSlide.getAttribute('data-label') || `STEP 0${targetStep}`;
+          processKineticPill.setAttribute('data-glow', nextSlide.getAttribute('data-glow') || 'blue');
+          gsap.fromTo(processKineticPill, { y: -8, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' });
+        }
+
+        if (processKineticCaption) {
+          const desc = nextSlide.getAttribute('data-desc') || '';
+          processKineticCaption.textContent = desc;
+          gsap.fromTo(processKineticCaption, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power2.out' });
+        }
+
+        gsap.killTweensOf('.process-kinetic-slide .k-char');
+        kineticSlides.forEach(s => {
+          if (s !== nextSlide && (isEntrance || s !== prevSlide)) {
+            s.classList.remove('is-active', 'is-leaving');
+            s.style.opacity = '0';
+          }
+        });
+
+        const nextChars = nextSlide.querySelectorAll('.k-char');
+
+        if (!isEntrance && prevSlide && prevSlide !== nextSlide) {
+          const prevChars = prevSlide.querySelectorAll('.k-char');
+          prevSlide.classList.remove('is-active');
+          prevSlide.classList.add('is-leaving');
+          prevSlide.style.opacity = '1';
+
+          gsap.fromTo(prevChars,
+            { yPercent: 0, rotateX: 0, scaleY: 1, skewX: 0, opacity: 1 },
+            {
+              yPercent: 48,
+              rotateX: -84,
+              scaleY: 0.2,
+              skewX: -24,
+              opacity: 0,
+              transformOrigin: '50% 88%',
+              duration: 0.48,
+              stagger: 0.022,
+              ease: 'power2.in',
+              onComplete: () => {
+                prevSlide.classList.remove('is-leaving');
+                prevSlide.style.opacity = '0';
+              }
+            }
+          );
+        }
+
+        nextSlide.classList.remove('is-leaving');
+        nextSlide.classList.add('is-active');
+        nextSlide.style.opacity = '1';
+
+        gsap.fromTo(nextChars,
+          { yPercent: -54, rotateX: 84, scaleY: 0.2, skewX: -26, opacity: 0 },
+          {
+            yPercent: 0,
+            rotateX: 0,
+            scaleY: 1,
+            skewX: 0,
+            opacity: 1,
+            transformOrigin: '50% 14%',
+            duration: 0.64,
+            delay: (!isEntrance && prevSlide && prevSlide !== nextSlide) ? 0.08 : 0.05,
+            stagger: 0.022,
+            ease: 'power3.out'
+          }
+        );
+      }
+
+      function startProcessAutoCycle(initialDelayMs = 3400) {
+        if (processCycleTimer) clearInterval(processCycleTimer);
+        processCycleTimer = setInterval(() => {
+          const next = (currentProcessStep % 4) + 1;
+          rollToProcessStep(next, false);
+        }, initialDelayMs);
+      }
+
+      function stopProcessAutoCycle() {
+        if (processCycleTimer) {
+          clearInterval(processCycleTimer);
+          processCycleTimer = null;
+        }
       }
 
       if (processGrid && processCards.length > 0) {
-        const processTL = createBidirectionalTimeline(processGrid, {
+        const processTL = createBidirectionalTimeline(processSection || processGrid, {
           start: 'top 84%',
           end: 'bottom 16%',
           onPlay: () => {
-            const activeCard = processGrid.querySelector('.process-card-v2.active') || processCards[0];
-            runProcessTypewriter(activeCard);
+            rollToProcessStep(currentProcessStep, true);
+            startProcessAutoCycle(3400);
           },
           onReset: () => {
+            stopProcessAutoCycle();
             if (activeTypingTimer) {
               clearInterval(activeTypingTimer);
               activeTypingTimer = null;
@@ -1016,35 +1155,34 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
           }
         });
 
+        if (processKineticStage) {
+          processTL.fromTo(processKineticStage,
+            { y: 40, opacity: 0, scale: 0.97 },
+            { y: 0, opacity: 1, scale: 1, duration: 0.75 },
+            0
+          );
+        }
+
         processTL.fromTo(processCards,
           { y: 50, opacity: 0, scale: 0.94 },
-          { y: 0, opacity: 1, scale: 1, stagger: 0.12, duration: 0.85 },
-          0
+          { y: 0, opacity: 1, scale: 1, stagger: 0.1, duration: 0.8 },
+          0.1
         );
 
         processCards.forEach(card => {
           card.addEventListener('click', () => {
-            if (card.classList.contains('active')) return;
+            const stepNum = parseInt(card.getAttribute('data-step'), 10) || 1;
+            rollToProcessStep(stepNum, currentProcessStep === stepNum);
+            startProcessAutoCycle(5500);
+            playClickSound(650, 'sine', 0.04);
+          });
+        });
 
-            processCards.forEach(c => {
-              c.classList.remove('active');
-              const bar = c.querySelector('.process-card-bar');
-              if (bar) bar.setAttribute('aria-expanded', 'false');
-              const chev = c.querySelector('.process-chevron');
-              if (chev) {
-                chev.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>';
-              }
-            });
-
-            card.classList.add('active');
-            const bar = card.querySelector('.process-card-bar');
-            if (bar) bar.setAttribute('aria-expanded', 'true');
-            const chev = card.querySelector('.process-chevron');
-            if (chev) {
-              chev.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>';
-            }
-
-            runProcessTypewriter(card);
+        kineticDots.forEach(dot => {
+          dot.addEventListener('click', () => {
+            const stepNum = parseInt(dot.getAttribute('data-step'), 10) || 1;
+            rollToProcessStep(stepNum, currentProcessStep === stepNum);
+            startProcessAutoCycle(5500);
             playClickSound(650, 'sine', 0.04);
           });
         });
