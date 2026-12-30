@@ -316,6 +316,16 @@ if (window.__NASHID_PORTFOLIO_INIT__) {
         video: 'assets/project-my-juice-cocktail.mp4',
         img: 'assets/project-perfume.svg'
       },
+      nilaya: {
+        title: 'Nilaya Cute Collections — Elegance in Every Thread',
+        badge: 'FASHION CAMPAIGN • 9:16 COMMERCIAL REEL',
+        desc: 'A poetic golden-hour fashion film created for Nilaya Cute Collections (Abu Dhabi, UAE). Features grand piano moments, sunlit rose gardens, classical stone colonnades, intricate gold-embroidered ethnic couture, and contemporary lifestyle portraits closing with a silk-draped brand reveal.',
+        prompt: '/imagine prompt: Golden-hour luxury Indian & contemporary couture commercial for Nilaya Cute Collections, sunlit botanical rose garden with vintage grand piano, classical stone columns and white doves, models in embroidered maroon-gold anarkali, ivory-blue co-ords, and powder-blue lehenga, warm romantic backlight, shallow depth of field, 8k cinematic fashion film --ar 9:16 --v 6.0',
+        engine: 'AI Video Synthesis + Color & Audio Mastering',
+        ar: '9:16 Vertical Fashion Reel',
+        video: 'assets/project-nilaya.mp4',
+        img: 'assets/project-architect.svg'
+      },
       cyberpunk: {
         title: 'Cyberpunk Neon Noir — Cinematic AI Commercial',
         badge: 'AI CINEMATIC VIDEO • 4K RENDER',
